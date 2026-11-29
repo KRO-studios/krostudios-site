@@ -132,6 +132,7 @@ html[dir="rtl"] #studio-home .world-index .app-node { left: calc(100% - var(--x)
 .current-kind { color: #c4b5c0; font-size: 12px; line-height: 1.25; }
 .store-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 18px; }
 .store-dock a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 5px; }
+.store-dock .current-name a { display: inline; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .store-web { width: max-content; max-width: 100%; color: #dec0cd; font-size: 12px; text-underline-offset: 4px; }
 .store-actions img { display: block; height: 42px; width: auto; }
 #studio-home noscript:has(.no-script-apps) { display: contents; }

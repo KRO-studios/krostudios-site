@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#131715">
+  <meta name="theme-color" content="#12251e">
   <meta name="description" content="Советское кино: Угадай слово — бесплатная киновикторина по 64 советским фильмам. Угадывайте героев, актёров и цитаты по подсказкам. Для Android, iPhone и iPad.">
   <link rel="canonical" href="https://krostudios.com/sovietkino/">
   <link rel="icon" type="image/png" href="assets/icon.png">
@@ -11,19 +11,20 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Kro Studios">
   <meta property="og:title" content="Советское кино: Угадай слово — киновикторина по любимым фильмам">
-  <meta property="og:description" content="64 фильма, 215 вопросов и одно слово в ответе. Попробуйте вопрос на сайте — продолжите бесплатно на Android, iPhone и iPad.">
+  <meta property="og:description" content="Рассмотрите кадр и разгадайте первую загадку прямо на сайте. Ещё 215 вопросов по любимым фильмам ждут в игре для iPhone и Android.">
   <meta property="og:url" content="https://krostudios.com/sovietkino/">
-  <meta property="og:image" content="https://krostudios.com/sovietkino/assets/feature-graphic.png">
-  <meta property="og:image:width" content="1024">
-  <meta property="og:image:height" content="500">
+  <meta property="og:image" content="https://krostudios.com/sovietkino/assets/web/port-key-social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Кассирша с чемоданом у причала. Иллюстрация из будущей главы «Портовые истории».">
   <meta name="twitter:card" content="summary_large_image">
   <title>Советское кино: Угадай слово — киновикторина по 64 фильмам</title>
   <link rel="stylesheet" href="landing.css?v=20261108-funnel">
-  <link rel="stylesheet" href="opening.css?v=store-gallery-1">
+  <link rel="stylesheet" href="opening.css?v=port-1">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"MobileApplication","name":"Советское кино: Угадай слово","description":"Бесплатная русская игра в слова и киновикторина по 64 советским фильмам: герои, актёры, цитаты, кинофакты и слово дня.","applicationCategory":"GameApplication","operatingSystem":"Android, iOS","inLanguage":"ru","url":"https://krostudios.com/sovietkino/","downloadUrl":["https://play.google.com/store/apps/details?id=com.krostudios.sovietkino","https://apps.apple.com/app/id6812753192"],"image":"https://krostudios.com/sovietkino/assets/feature-graphic.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Kro Studios","url":"https://krostudios.com/"}}
   </script>
-  <script defer src="landing.js?v=store-gallery-1"></script>
+  <script defer src="landing.js?v=port-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Перейти к содержанию</a>
@@ -34,48 +35,50 @@
     </div>
   </header>
   <main id="main">
-    <section class="shell feature-opening" aria-labelledby="hero-title">
-      <div class="opening-intro">
-        <h1 id="hero-title">Помните эти<br>фильмы? <em>Проверим.</em></h1>
-        <div id="download" class="opening-download">
-          <p>Вспомните героев, актёров и цитаты из 64 советских фильмов. Каждый ответ — одно слово.</p>
-          <div class="store-actions" role="group" aria-label="Выберите магазин для своего устройства">
+    <section class="marquee feature-opening" aria-labelledby="hero-title">
+      <div class="shell marquee-grid">
+        <div class="opening-intro marquee-copy">
+          <p class="marquee-kicker">Игра в слова по советским фильмам</p>
+          <h1 id="hero-title">Кино помните?<br><em>А слово?</em></h1>
+          <p class="marquee-lead">Вспомните героя, закончите цитату или соберите ответ по буквам. В игре 215 вопросов по 64 фильмам.</p>
+          <div id="download" class="opening-download">
+            <p class="download-label">Скачать бесплатно</p>
+            <div class="store-actions" role="group" aria-label="Выберите магазин для своего устройства">
           <a class="store-option" data-cta-placement="hero" href="https://apps.apple.com/app/id6812753192"><span class="store-device">iPhone и iPad</span><img class="store-badge" src="assets/app-store-badge-ru.svg" width="152" height="51" alt="Загрузите игру в App Store"></a>
           <a class="store-option store-option--google" data-cta-placement="hero" href="https://play.google.com/store/apps/details?id=com.krostudios.sovietkino&amp;utm_source=krostudios&amp;utm_medium=website&amp;utm_campaign=sovietkino_landing"><span class="store-device">Телефоны и планшеты Android</span><img class="store-badge" src="assets/google-play-badge-ru.png" width="167" height="65" alt="Скачать игру из Google Play"></a>
         </div>
+          </div>
+          <a class="marquee-demo" href="#try" data-start-challenge>Сыграть три вопроса на сайте</a>
         </div>
-      </div>
-      <div class="hero-art opening-gallery">
-        <figure class="opening-reel">
-          <div class="reel-strip"><div class="reel-stage">
-            <img id="hero-scene" src="assets/web/hero-diamond-arm-600.webp" srcset="assets/web/hero-diamond-arm-600.webp 600w, assets/web/hero-diamond-arm-1200.webp 1200w" sizes="(max-width: 1200px) 92vw, 1100px" width="1200" height="444" alt="Иллюстрация из игры по фильму «Бриллиантовая рука»" fetchpriority="high">
-            <video id="hero-motion" data-src="media/hero-cinema-loop.mp4" preload="none" muted playsinline loop aria-label="Анимированная иллюстрация из игры" hidden></video>
-          </div></div>
-          <figcaption class="reel-caption">
-            <div aria-live="polite" aria-atomic="true"><span>Иллюстрация из игры</span><strong id="hero-film" tabindex="-1">Бриллиантовая рука</strong></div>
-            <div class="reel-controls js-only">
-              <button type="button" id="previous-illustration" aria-label="Предыдущая иллюстрация" disabled>←</button>
-              <span id="illustration-count" aria-hidden="true">1 / 6</span>
-              <button type="button" id="next-illustration" aria-label="Следующая иллюстрация" disabled>→</button>
+        <article class="port-sample" id="frame-preview" aria-labelledby="frame-question">
+          <div class="port-photo">
+            <img src="assets/web/port-key-640.webp" srcset="assets/web/port-key-640.webp 640w, assets/web/port-key-1100.webp 1100w" sizes="(max-width: 800px) 95vw, (max-width: 1250px) 55vw, 690px" width="1100" height="733" alt="У причала кассирша держит над замком чемодана маленький металлический предмет." fetchpriority="high">
+            <span class="frame-location">Сочи · Лето 1969</span>
+          </div>
+          <div class="port-question">
+            <p class="scene-origin">Что в кадре? <span>Из будущей версии 1.1</span></p>
+            <h2 id="frame-question">Что протягивает кассирша?</h2>
+            <div class="frame-choices js-only" role="group" aria-labelledby="frame-question">
+              <button type="button" data-port-answer="ticket">Билет</button>
+              <button type="button" data-port-answer="key">Ключ</button>
+              <button type="button" data-port-answer="token">Жетон</button>
             </div>
-          </figcaption>
-        </figure>
-        <div class="cinema-foot"><a id="hero-preview-action" href="#try" data-start-challenge>Сыграть вопрос из фильма →</a><button class="motion-toggle js-only" id="motion-toggle" type="button" aria-pressed="false" disabled>Включить анимацию</button></div>
-        <div class="scene-selector js-only"><div class="selector-heading"><p class="selector-label">Выберите знакомый фильм</p><button class="collection-preview" type="button" data-preview-film="collection" aria-pressed="false" disabled>Все фильмы ↻</button></div><div class="scene-thumbs" aria-label="Иллюстрации из фильмов"><button class="scene-thumb" type="button" data-preview-film="gentlemen" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Джентльмены удачи" disabled><img src="assets/web/hero-gentlemen-of-fortune-600.webp" width="600" height="222" alt="" decoding="async"><span>Джентльмены удачи</span></button><button class="scene-thumb" type="button" data-preview-film="diamond" aria-pressed="true" aria-label="Посмотреть иллюстрацию: Бриллиантовая рука" disabled><img src="assets/web/hero-diamond-arm-600.webp" width="600" height="222" alt="" decoding="async"><span>Бриллиантовая рука</span></button><button class="scene-thumb" type="button" data-preview-film="irony" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Ирония судьбы" disabled><img src="assets/web/hero-irony-of-fate-600.webp" width="600" height="222" alt="" decoding="async"><span>Ирония судьбы</span></button><button class="scene-thumb" type="button" data-preview-film="office" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Служебный роман" disabled><img src="assets/web/hero-office-romance-600.webp" width="600" height="222" alt="" decoding="async"><span>Служебный роман</span></button><button class="scene-thumb" type="button" data-preview-film="moscow" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Москва слезам не верит" disabled><img src="assets/web/hero-moscow-600.webp" width="600" height="222" alt="" decoding="async"><span>Москва слезам не верит</span></button><button class="scene-thumb" type="button" data-preview-film="kin-dza-dza" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Кин-дза-дза!" disabled><img src="assets/web/hero-kin-dza-dza-600.webp" width="600" height="222" alt="" decoding="async"><span>Кин-дза-дза!</span></button></div></div>
+            <p id="frame-feedback" role="status" aria-atomic="true"></p>
+            <div id="frame-payoff" hidden>
+              <p>Чемоданы одинаковые. Ключ повернулся только в одном. Но кто же тогда забрал второй?</p>
+              <div class="payoff-stores" aria-label="Скачать игру"><a data-cta-placement="frame_preview" href="https://apps.apple.com/app/id6812753192">Скачать для iPhone</a><a data-cta-placement="frame_preview" href="https://play.google.com/store/apps/details?id=com.krostudios.sovietkino&amp;utm_source=krostudios&amp;utm_medium=website&amp;utm_campaign=sovietkino_landing">Скачать для Android</a></div>
+            </div>
+            <noscript><details><summary>Открыть ответ</summary><p>Ключ! Чемоданы одинаковые, но ключ подходит только к одному.</p></details></noscript>
+          </div>
+        </article>
       </div>
-      <div class="opening-more">
-        <div>
-          <a class="button hero-challenge" href="#try" data-start-challenge><span>Сыграть 3 вопроса</span><span aria-hidden="true">↗</span></a>
-          <p class="hero-challenge-note">Прямо здесь, без регистрации и скачивания</p>
-          <nav class="topnav" aria-label="Разделы страницы"><a href="#films">Фильмы</a><a href="#screenshots">Игра</a><a class="nav-cta" href="#download">Скачать бесплатно ↓</a></nav>
-        </div>
+      <div class="shell marquee-nav"><nav aria-label="Об игре"><a href="#screenshots">Экраны игры</a><a href="#coming">В версии 1.1</a><a href="#films">Коллекция фильмов</a></nav>
         <aside class="desktop-qr" aria-labelledby="desktop-qr-title">
             <a class="desktop-qr-link" href="https://krostudios.com/sovietkino/#download" aria-label="Открыть страницу игры с кнопками App Store и Google Play"><img src="assets/download-qr.svg" width="164" height="164" alt="QR-код для скачивания игры на телефон" decoding="async"></a>
-            <div><p class="desktop-qr-title" id="desktop-qr-title">Продолжите на телефоне</p><p class="desktop-qr-copy">Наведите камеру на QR-код и выберите App Store или Google Play.</p><p class="desktop-qr-address">krostudios.com/sovietkino</p></div>
+            <div><p class="desktop-qr-title" id="desktop-qr-title">Продолжите на телефоне</p><p class="desktop-qr-copy">Наведите камеру на QR-код, чтобы открыть магазины.</p></div>
           </aside>
       </div>
     </section>
-    <div class="shell breadth" aria-label="Что есть в игре"><p><strong>Ваши любимые фильмы</strong>От комедий Гайдая до историй Рязанова, Данелии, Меньшова и другой классики.</p><p><strong>Подсказки по буквам</strong>Зелёная — на месте. Жёлтая — в другом месте. Попробуйте ещё ход.</p><p><strong>Есть повод вернуться</strong>Слово дня, коллекции, кинофакты и доска почёта.</p></div>
 
     <section class="shell section" id="try" aria-labelledby="try-title">
       <div class="demo-heading"><div><p class="eyebrow">Проверьте себя прямо здесь</p><h2 id="try-title">Три вопроса.<br>Сколько вспомните вы?</h2><p class="section-lead">Короткий раунд по любимым фильмам. Введите слово, попробуйте ещё раз или откройте подсказку. В конце — ваш результат.</p></div><p class="demo-note"><span>01 — 02 — 03</span> Без таймера. Ошибаться можно.<br>Полная коллекция и ежедневные задания — в приложении.</p></div>
@@ -103,6 +106,47 @@
 <article><p>Кличка вора-рецидивиста, на которого как две капли воды похож добрый заведующий детским садом.</p><details><summary>Показать ответ</summary><p><strong>ДОЦЕНТ</strong> · Джентльмены удачи, 1971</p></details></article>
 <article><p>Приехала в Москву из провинции, одна вырастила дочь, стала директором комбината — и встретила свою любовь в электричке в сорок лет.</p><details><summary>Показать ответ</summary><p><strong>КАТЕРИНА</strong> · Москва слезам не верит, 1980</p></details></article><article><p>Казахский город, который герои поминают не раз — сегодня он называется Тараз.</p><details><summary>Показать ответ</summary><p><strong>ДЖАМБУЛ</strong> · Джентльмены удачи, 1971</p></details></article></div></noscript>
       <script type="application/json" id="quiz-data">[{"id": "g-c-01", "clue": "Находчивый студент в очках: перевоспитывает хулигана, сдаёт экзамен и срывает ограбление склада.", "answer": "ШУРИК", "acceptedAnswers": [], "film": "Операция «Ы» и другие приключения Шурика", "year": 1965, "funFact": "В ранних вариантах сценария героя звали Владик.", "category": "ПЕРСОНАЖ", "art": "assets/web/sample-shurik-480.webp", "art2x": "assets/web/sample-shurik-960.webp"}, {"id": "g-a-01", "clue": "Сыграл скромного экономиста с гипсом, а раньше — самого долговязого участника знаменитой троицы.", "answer": "НИКУЛИН", "acceptedAnswers": [], "film": "Бриллиантовая рука", "year": 1969, "funFact": "Образ скромного экономиста создавался специально под исполнителя главной роли.", "category": "АКТЁР", "art": "assets/web/sample-nikulin-480.webp", "art2x": "assets/web/sample-nikulin-960.webp"}, {"id": "r-f-01", "clue": "Ирония ___, или С лёгким паром!", "answer": "СУДЬБЫ", "acceptedAnswers": [], "film": "Ирония судьбы, или С лёгким паром!", "year": 1976, "funFact": "В 2016 году в городе Циолковский появилась настоящая 3-я улица Строителей — в память о Рязанове.", "category": "ФИЛЬМ", "art": "assets/web/sample-sudby-480.webp", "art2x": "assets/web/sample-sudby-960.webp"}, {"id": "d-p-01", "clue": "Пустынная планета в галактике Кин-дза-дза, где спички дороже всего на свете.", "answer": "ПЛЮК", "acceptedAnswers": [], "film": "Кин-дза-дза!", "year": 1986, "funFact": "Самая большая ценность здесь — обыкновенные спички.", "category": "МЕСТО", "art": "assets/web/sample-plyuk-480.webp", "art2x": "assets/web/sample-plyuk-960.webp"}, {"id": "c-c-05", "clue": "Кличка вора-рецидивиста, на которого как две капли воды похож добрый заведующий детским садом.", "answer": "ДОЦЕНТ", "acceptedAnswers": [], "film": "Джентльмены удачи", "year": 1971, "funFact": "Настоящее имя двойника — Евгений Трошкин; обе роли играет один актёр.", "category": "ПЕРСОНАЖ", "art": "assets/web/hero-gentlemen-of-fortune-600.webp", "art2x": "assets/web/hero-gentlemen-of-fortune-1200.webp"}, {"id": "m-c-01", "clue": "Приехала в Москву из провинции, одна вырастила дочь, стала директором комбината — и встретила свою любовь в электричке в сорок лет.", "answer": "КАТЕРИНА", "acceptedAnswers": [], "film": "Москва слезам не верит", "year": 1980, "funFact": "Меньшов сначала отказался от сценария — счёл его слишком простым.", "category": "ПЕРСОНАЖ", "art": "assets/web/hero-moscow-600.webp", "art2x": "assets/web/hero-moscow-1200.webp"}, {"id": "c-p-04", "clue": "Казахский город, который герои поминают не раз — сегодня он называется Тараз.", "answer": "ДЖАМБУЛ", "acceptedAnswers": [], "film": "Джентльмены удачи", "year": 1971, "funFact": "В Таразе стоит памятник с тремя героями фильма.", "category": "МЕСТО", "art": "assets/web/hero-vasily-poster.webp", "campaignClue": "Какой город назвал Василий Алибабаевич, когда герои играли в города?", "hint": "Прежнее название казахского города Тараз."}]</script>
+    </section>
+
+    <section id="coming" class="shell coming-section" aria-labelledby="coming-title">
+      <header class="coming-heading"><p class="marquee-kicker">Скоро в версии 1.1</p><h2 id="coming-title">После титров</h2></header>
+      <div class="coming-grid">
+        <article class="chapter-feature">
+          <img src="assets/web/port-projector-640.webp" srcset="assets/web/port-projector-640.webp 640w, assets/web/port-projector-1100.webp 1100w" sizes="(max-width: 800px) 93vw, 54vw" width="1100" height="733" alt="На палубе киномеханик и кассирша готовят фильмопроектор к сеансу." loading="lazy" decoding="async">
+          <div><h3>Портовые истории</h3><p>Летом 1969-го в Сочи готовят кинопоказ на палубе. Узнайте предмет по детали, откройте полный кадр и выясните, что случилось дальше.</p><p class="feature-terms">Три сцены бесплатно. Ещё девять — в отдельной покупке.</p></div>
+        </article>
+        <article class="poster-feature">
+          <div class="poster-print"><img src="assets/web/result-kinozal-420.webp" srcset="assets/web/result-kinozal-420.webp 420w, assets/web/result-kinozal-760.webp 760w" sizes="(max-width: 800px) 60vw, 260px" width="420" height="525" alt="Афиша с угаданным словом «ГИПС» из «Бриллиантовой руки», 1969 год, 148 очков." loading="lazy" decoding="async"></div>
+          <div><h3>Ваша киноафиша</h3><p>Угаданное слово, фильм и ваш счёт — на афише, которой можно поделиться с друзьями.</p><p class="feature-terms">«Кинозал» бесплатно. Ещё три оформления — в отдельном наборе.</p></div>
+        </article>
+      </div>
+      <article class="reveal-feature">
+        <div class="reveal-caption"><p class="scene-origin">Экран ответа · Версия 1.1</p><h3>За словом — кинофакт</h3><p>Помните гипс Горбункова? После ответа узнаете, что в нём спрятали. Иллюстрация, слово и короткая история из фильма остаются на экране, пока вы их читаете.</p></div>
+        <img src="assets/web/answer-reveal-card.webp" width="574" height="635" alt="Экран верного ответа: ГИПС, «Бриллиантовая рука», 1969. В гипсе спрятали драгоценности. Внизу кнопка «Дальше»." loading="lazy" decoding="async">
+      </article>
+    </section>
+
+    <section class="shell section archive-reel" aria-labelledby="archive-title">
+      <div class="archive-heading"><p class="marquee-kicker">Иллюстрации из игры</p><h2 id="archive-title">Выберите свой фильм</h2></div>
+      <div class="hero-art opening-gallery">
+        <figure class="opening-reel">
+          <div class="reel-strip"><div class="reel-stage">
+            <img id="hero-scene" src="assets/web/hero-diamond-arm-600.webp" srcset="assets/web/hero-diamond-arm-600.webp 600w, assets/web/hero-diamond-arm-1200.webp 1200w" sizes="(max-width: 1200px) 92vw, 1100px" width="1200" height="444" alt="Иллюстрация из игры по фильму «Бриллиантовая рука»" loading="lazy" decoding="async">
+            <video id="hero-motion" data-src="media/hero-cinema-loop.mp4" preload="none" muted playsinline loop aria-label="Анимированная иллюстрация из игры" hidden></video>
+          </div></div>
+          <figcaption class="reel-caption">
+            <div aria-live="polite" aria-atomic="true"><span>Иллюстрация из игры</span><strong id="hero-film" tabindex="-1">Бриллиантовая рука</strong></div>
+            <div class="reel-controls js-only">
+              <button type="button" id="previous-illustration" aria-label="Предыдущая иллюстрация" disabled>←</button>
+              <span id="illustration-count" aria-hidden="true">1 / 6</span>
+              <button type="button" id="next-illustration" aria-label="Следующая иллюстрация" disabled>→</button>
+            </div>
+          </figcaption>
+        </figure>
+        <div class="cinema-foot"><a id="hero-preview-action" href="#try" data-start-challenge>Сыграть вопрос из фильма →</a><button class="motion-toggle js-only" id="motion-toggle" type="button" aria-pressed="false" disabled>Включить анимацию</button></div>
+        <div class="scene-selector js-only"><div class="selector-heading"><p class="selector-label">Выберите знакомый фильм</p><button class="collection-preview" type="button" data-preview-film="collection" aria-pressed="false" disabled>Все фильмы ↻</button></div><div class="scene-thumbs" aria-label="Иллюстрации из фильмов"><button class="scene-thumb" type="button" data-preview-film="gentlemen" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Джентльмены удачи" disabled><img src="assets/web/hero-gentlemen-of-fortune-600.webp" width="600" height="222" alt="" decoding="async"><span>Джентльмены удачи</span></button><button class="scene-thumb" type="button" data-preview-film="diamond" aria-pressed="true" aria-label="Посмотреть иллюстрацию: Бриллиантовая рука" disabled><img src="assets/web/hero-diamond-arm-600.webp" width="600" height="222" alt="" decoding="async"><span>Бриллиантовая рука</span></button><button class="scene-thumb" type="button" data-preview-film="irony" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Ирония судьбы" disabled><img src="assets/web/hero-irony-of-fate-600.webp" width="600" height="222" alt="" decoding="async"><span>Ирония судьбы</span></button><button class="scene-thumb" type="button" data-preview-film="office" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Служебный роман" disabled><img src="assets/web/hero-office-romance-600.webp" width="600" height="222" alt="" decoding="async"><span>Служебный роман</span></button><button class="scene-thumb" type="button" data-preview-film="moscow" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Москва слезам не верит" disabled><img src="assets/web/hero-moscow-600.webp" width="600" height="222" alt="" decoding="async"><span>Москва слезам не верит</span></button><button class="scene-thumb" type="button" data-preview-film="kin-dza-dza" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Кин-дза-дза!" disabled><img src="assets/web/hero-kin-dza-dza-600.webp" width="600" height="222" alt="" decoding="async"><span>Кин-дза-дза!</span></button></div></div>
+      </div>
+
     </section>
 
     <section class="shell section film-section" id="films" aria-labelledby="films-title">
@@ -186,7 +230,7 @@
       <details><summary>Какие фильмы есть в приложении?</summary><p>В коллекции 64 фильма: комедии Гайдая, фильмы Рязанова, Данелии, Меньшова и другая классика. <a href="#films">Посмотрите полный список фильмов</a> — он есть на этой странице.</p></details>
       <details><summary>Нужно хорошо знать все фильмы?</summary><p>Начните с того, что помните. Подсказка помогает найти ответ, а цветные буквы показывают верные позиции и буквы, которые стоит переставить. В приложении есть тренировка.</p></details>
       <details><summary>Где скачать и как найти игру?</summary><p>На iPhone и iPad откройте App Store, на Android — Google Play. Введите «Советское кино: Угадай слово» и найдите наш значок с кинохлопушкой «КИ?О». Или воспользуйтесь <a href="#download">официальными кнопками магазинов</a>.</p></details>
-      <details><summary>Игра бесплатная?</summary><p>Скачать приложение можно бесплатно. В игре есть реклама, в том числе добровольные рекламные предложения с наградой.</p></details>
+      <details><summary>Игра бесплатная?</summary><p>Приложение скачивается бесплатно. В игровых раундах могут появляться баннеры. Для тренировки билеты не нужны.</p></details>
       <details><summary>Чем вопросы на сайте отличаются от приложения?</summary><p>На сайте семь примеров из игры — короткий раунд из трёх вопросов. В приложении доступны полная коллекция вопросов, слово дня, подборки по режиссёрам и категориям, кинофакты, прогресс и доска почёта.</p></details>
     </div></section>
 

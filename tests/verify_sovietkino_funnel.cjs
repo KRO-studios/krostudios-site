@@ -46,9 +46,59 @@ async function noOverflow(page) {
         return {startOnce:true,noRawAnswers:true};
       } finally { await context.close(); }
     });
+    await check('Frame preview supports keyboard retry, reward and a single completion', async () => {
+      const {context, page} = await open(browser);
+      try {
+        const preview = page.locator('#frame-preview');
+        const choices = preview.getByRole('group', {name: 'Что протягивает кассирша?'});
+        const ticket = choices.getByRole('button', {name: 'Билет'});
+        const key = choices.getByRole('button', {name: 'Ключ'});
+        const feedback = preview.getByRole('status');
+        const payoff = preview.locator('#frame-payoff');
+        assert(await payoff.isHidden());
+        await ticket.focus();
+        await page.keyboard.press('Enter');
+        assert.match(await feedback.innerText(), /замок/);
+        assert(await payoff.isHidden());
+        await page.keyboard.press('Tab');
+        assert(await key.evaluate(el => el === document.activeElement));
+        await page.keyboard.press('Space');
+        assert.match(await feedback.innerText(), /ключ/i);
+        assert(await payoff.isVisible());
+        await page.keyboard.press('Enter');
+        const events = await page.evaluate(() => window.funnelEvents.filter(e => e.event === 'frame_preview_answer'));
+        assert.equal(events.length, 2);
+        assert.equal(events.filter(e => e.outcome === 'correct').length, 1);
+        await payoff.evaluate(el => el.addEventListener('click', event => event.preventDefault()));
+        const stores = [
+          ['iPhone', 'app_store', 'https://apps.apple.com/app/id6812753192'],
+          ['Android', 'google_play', 'https://play.google.com/store/apps/details?id=com.krostudios.sovietkino&utm_source=krostudios&utm_medium=website&utm_campaign=sovietkino_landing']
+        ];
+        for (const [label, store, url] of stores) {
+          const link = payoff.getByRole('link', {name: 'Скачать для ' + label});
+          assert.equal(await link.getAttribute('href'), url);
+          await link.click();
+          const click = await page.evaluate(() => window.funnelEvents.at(-1));
+          assert.deepEqual(click, {app: 'sovietkino', event: 'store_click', film: 'all', placement: 'frame_preview', store});
+        }
+      } finally { await context.close(); }
+    });
+    await check('Frame answer opens without JavaScript', async () => {
+      const {context, page} = await open(browser, '', {javaScriptEnabled: false});
+      try {
+        const preview = page.locator('#frame-preview');
+        assert.equal(await preview.getByRole('button').count(), 0);
+        const disclosure = preview.locator('details');
+        await disclosure.locator('summary').focus();
+        await page.keyboard.press('Enter');
+        assert(await disclosure.locator('p').isVisible());
+        assert.match(await disclosure.innerText(), /Ключ/);
+      } finally { await context.close(); }
+    });
     await check('Vasily campaign matches scene and question; previews preserve active answer',async()=>{
       const {context,page}=await open(browser,'?challenge=vasily-city&utm_source=youtube');
       try {
+        assert(await page.locator('.feature-opening #hero-scene').isVisible());
         assert((await page.locator('#hero-film').textContent()).includes('Джентльмены'));
         assert((await page.locator('#quiz-clue').textContent()).includes('Василий'));
         await page.locator('#quiz-answer').fill('ДЖА');

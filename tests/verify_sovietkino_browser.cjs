@@ -310,7 +310,7 @@ async function testFallbackAndMotion(browser) {
       assert(await page.locator('noscript').count(), 'quiz has an explicit no-script fallback');
       const noscript = await page.locator('noscript').allTextContents();
       assert(/ответ/i.test(noscript.join(' ')), 'fallback supplies an honest question answer');
-      const fallbackAnswer = page.locator('noscript details').first();
+      const fallbackAnswer = page.locator('#try noscript details').first();
       await fallbackAnswer.locator('summary').click();
       assert(await fallbackAnswer.evaluate(el => el.open), 'fallback answer opens natively without scripts');
       assert(await fallbackAnswer.locator('strong').isVisible(), 'fallback answer is readable after revealing');

@@ -12,8 +12,8 @@
     "film_count": 64,
     "delivered_file": "catalog.json"
   },
-  "total_optimized_bytes": 2729096,
-  "asset_count": 36,
+  "total_optimized_bytes": 3478047,
+  "asset_count": 44,
   "assets": [
     {
       "kind": "real_app_screenshot",
@@ -894,12 +894,213 @@
       "transformation": "Static 768x432 WebP poster for the approved multi-film collection animation. No new generated artwork, text, answer or call-to-action overlay.",
       "new_generated_art": false,
       "actual_film_frames_or_recorded_actor_performance": false
+    },
+    {
+      "kind": "original_port_story_illustration",
+      "source_path": "app:assets/images/visual_chapter/port_key.jpg",
+      "source_sha256": "3c0942fb75d5c2426b69c7d329ef59603b3509df76d47146e083b5f916df4c91",
+      "source_dimensions": [
+        1440,
+        960
+      ],
+      "delivered_file": "assets/web/port-key-640.webp",
+      "dimensions": [
+        640,
+        427
+      ],
+      "bytes": 58382,
+      "sha256": "d2833102d6a7ad0d66bcb2d7cb54bb8aef87f6dd8d52094d2fba9d06191e1017",
+      "film_id": null,
+      "film_ids": [],
+      "film_title": null,
+      "transformation": "Whole uncropped source, proportional Lanczos resize, WebP encoding.",
+      "quality": 85
+    },
+    {
+      "kind": "original_port_story_illustration",
+      "source_path": "app:assets/images/visual_chapter/port_key.jpg",
+      "source_sha256": "3c0942fb75d5c2426b69c7d329ef59603b3509df76d47146e083b5f916df4c91",
+      "source_dimensions": [
+        1440,
+        960
+      ],
+      "delivered_file": "assets/web/port-key-1100.webp",
+      "dimensions": [
+        1100,
+        733
+      ],
+      "bytes": 131110,
+      "sha256": "cedee1281add5f1e78c8c145cbd889be6f536c7e939f4b21668fac64d8aea72f",
+      "film_id": null,
+      "film_ids": [],
+      "film_title": null,
+      "transformation": "Whole uncropped source, proportional Lanczos resize, WebP encoding.",
+      "quality": 85
+    },
+    {
+      "kind": "original_port_story_illustration",
+      "source_path": "app:assets/images/visual_chapter/port_projector.jpg",
+      "source_sha256": "f070202543b4b2c6594dc14a2549b7d304f06ff2a540b17eb2a8afbdaf9dda70",
+      "source_dimensions": [
+        1440,
+        960
+      ],
+      "delivered_file": "assets/web/port-projector-640.webp",
+      "dimensions": [
+        640,
+        427
+      ],
+      "bytes": 60870,
+      "sha256": "8ab4b1c5e7eeb90a7ca033d961551cb6d8829d32358da0a52470b1086e816e3e",
+      "film_id": null,
+      "film_ids": [],
+      "film_title": null,
+      "transformation": "Whole uncropped source, proportional Lanczos resize, WebP encoding.",
+      "quality": 85
+    },
+    {
+      "kind": "original_port_story_illustration",
+      "source_path": "app:assets/images/visual_chapter/port_projector.jpg",
+      "source_sha256": "f070202543b4b2c6594dc14a2549b7d304f06ff2a540b17eb2a8afbdaf9dda70",
+      "source_dimensions": [
+        1440,
+        960
+      ],
+      "delivered_file": "assets/web/port-projector-1100.webp",
+      "dimensions": [
+        1100,
+        733
+      ],
+      "bytes": 142612,
+      "sha256": "e2169c1ee996c2ba4ab6947ca7bd2a90abbe6ea9be5978226956a44b70e855de",
+      "film_id": null,
+      "film_ids": [],
+      "film_title": null,
+      "transformation": "Whole uncropped source, proportional Lanczos resize, WebP encoding.",
+      "quality": 85
+    },
+    {
+      "kind": "original_port_story_illustration",
+      "source_path": "app:assets/images/visual_chapter/port_key.jpg",
+      "source_sha256": "3c0942fb75d5c2426b69c7d329ef59603b3509df76d47146e083b5f916df4c91",
+      "source_dimensions": [
+        1440,
+        960
+      ],
+      "delivered_file": "assets/web/port-key-social.jpg",
+      "dimensions": [
+        1200,
+        630
+      ],
+      "bytes": 170879,
+      "sha256": "783693df88382e303123ba573fdf292a844905cad0e034c42c8f3e46d08d92e9",
+      "film_id": null,
+      "film_ids": [],
+      "film_title": null,
+      "transformation": "Crop (0,0,1440,756) from the original, Lanczos resize, progressive JPEG; no text overlay.",
+      "quality": 89
+    },
+    {
+      "kind": "rendered_app_result_poster",
+      "source_path": "app-render:2026-11-29/sovietkino-projection.png",
+      "source_sha256": "1810ec52e47f9a0693c92566dd8fd76cadc612b4f87f622927cfc27b302e0181",
+      "source_dimensions": [
+        1080,
+        1350
+      ],
+      "delivered_file": "assets/web/result-kinozal-420.webp",
+      "dimensions": [
+        420,
+        525
+      ],
+      "bytes": 45080,
+      "sha256": "86656a6e3700bc336ecf6c9bb4ccaec61b47b845222331662394c1ddbc77b51b",
+      "film_id": null,
+      "film_ids": [],
+      "film_title": null,
+      "transformation": "Complete 4:5 PNG from the actual result sharing operation, proportionally resized using Lanczos and encoded as WebP.",
+      "quality": 89,
+      "renderer_path": "app:lib/screens/result_poster_screen.dart",
+      "renderer_sha256": "56ed1a8671f62add2a93a3e24e0145adb610da5ae6d9264008e5caac311cca8f",
+      "artwork_path": "app:assets/images/result_posters/projection.jpg",
+      "artwork_sha256": "3368462bee69e17e470de43c1afce5a418666f28c50a5d6433bfcdefb3495f66",
+      "fixture": {
+        "word": "ГИПС",
+        "film": "Бриллиантовая рука",
+        "year": 1969,
+        "score": 148,
+        "design": "Кинозал"
+      }
+    },
+    {
+      "kind": "rendered_app_result_poster",
+      "source_path": "app-render:2026-11-29/sovietkino-projection.png",
+      "source_sha256": "1810ec52e47f9a0693c92566dd8fd76cadc612b4f87f622927cfc27b302e0181",
+      "source_dimensions": [
+        1080,
+        1350
+      ],
+      "delivered_file": "assets/web/result-kinozal-760.webp",
+      "dimensions": [
+        760,
+        950
+      ],
+      "bytes": 116270,
+      "sha256": "a1881e015eb658a4ffce60da32bee9cfd009a60225c558a3efa63feda2091659",
+      "film_id": null,
+      "film_ids": [],
+      "film_title": null,
+      "transformation": "Complete 4:5 PNG from the actual result sharing operation, proportionally resized using Lanczos and encoded as WebP.",
+      "quality": 89,
+      "renderer_path": "app:lib/screens/result_poster_screen.dart",
+      "renderer_sha256": "56ed1a8671f62add2a93a3e24e0145adb610da5ae6d9264008e5caac311cca8f",
+      "artwork_path": "app:assets/images/result_posters/projection.jpg",
+      "artwork_sha256": "3368462bee69e17e470de43c1afce5a418666f28c50a5d6433bfcdefb3495f66",
+      "fixture": {
+        "word": "ГИПС",
+        "film": "Бриллиантовая рука",
+        "year": 1969,
+        "score": 148,
+        "design": "Кинозал"
+      }
+    },
+    {
+      "kind": "real_app_screenshot",
+      "source_path": "app-qa:2026-11-26/answer-reveal.png",
+      "source_sha256": "59a3621ac544d069abb1c66b76c4ee6f3b0a5e67563e3cfd4df824a6bbad69ff",
+      "source_dimensions": [
+        585,
+        1266
+      ],
+      "delivered_file": "assets/web/answer-reveal-card.webp",
+      "dimensions": [
+        574,
+        635
+      ],
+      "bytes": 23748,
+      "sha256": "6fab358e59df771fd3e04043c726d4d87c2fe42f42734e47bda63c7d33a3fea7",
+      "film_id": "diamond_arm",
+      "film_ids": [
+        "diamond_arm"
+      ],
+      "film_title": "Бриллиантовая рука",
+      "transformation": "Crop the solid outer margin only, preserving the complete answer card with 24 source pixels of margin on each side. No resizing. WebP encoding.",
+      "crop_box": [
+        5,
+        315,
+        579,
+        950
+      ],
+      "quality": 88,
+      "artwork_path": "app:assets/images/gameplay/film_watermarks/diamond_arm.png",
+      "artwork_sha256": "572b6bc15f8790630d1fc2b166bbceca510b48c54256ffde7687e92ae2b86ca2"
     }
   ],
-  "updated_on": "2026-11-08",
+  "updated_on": "2026-11-29",
   "approval_scopes": {
     "existing_panorama_assets": "All existing assets with kind original_app_environment retain their prior people-free panorama approval, source hashes and uncropped delivery transformations.",
     "illustrated_vasily_assets": "The hero-vasily delivery pair reuses the separately approved illustrated room and recognizable illustrated Vasily character from the approved promotion. This scope is distinct from the people-free panorama approval.",
-    "collection_assets": "The hero-cinema delivery pair combines four existing public panoramas with the approved illustrated Vasily delivery. Public files contain no editorial controls, answer text or call-to-action overlay."
+    "collection_assets": "The hero-cinema delivery pair combines four existing public panoramas with the approved illustrated Vasily delivery. Public files contain no editorial controls, answer text or call-to-action overlay.",
+    "port_story_and_result_poster": "The 1.1 previews use the reviewed original port chapter illustrations, set in Sochi in July 1969, and the free Кинозал result design. See app:docs/design/PERIOD_ART_DIRECTION.md at app work commit 6464fe3. All three scenes are original game illustrations. No film stills or actor photography are used. The result preview shows the app renderer’s output for an example solved word."
   }
 }

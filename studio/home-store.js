@@ -16,19 +16,22 @@
       choose: 'Choose an app', close: 'Close', language: 'Language', code: 'ENG', hint: 'Tap for next screen',
       apple: 'Download on the App Store', play: 'Get it on Google Play', site: 'Visit app website',
       more: 'More from KRO Studios', browse: 'Browse all KRO Studios apps', download: 'Download', screen: 'Screenshot',
-      kinds: {kino: 'Classic cinema quiz', echo: 'Reverse-voice game · 18+', tanakh: 'Hebrew Bible trivia', 'half-life': 'Creature quiz', dune: 'Strategy trivia', rap: 'Hip-hop trivia', beer: 'Beer label quiz', feed: 'Arcade game'}
+      kinoDemo: 'Try 3 film clues',
+      kinds: {kino: 'Soviet film clues, Russian word answers', echo: 'Reverse-voice game · 18+', tanakh: 'Hebrew Bible trivia', 'half-life': 'Creature quiz', dune: 'Strategy trivia', rap: 'Hip-hop trivia', beer: 'Beer label quiz', feed: 'Arcade game'}
     },
     he: {
       choose: 'בחרו אפליקציה', close: 'סגירה', language: 'שפה', code: 'HEB', hint: 'הקישו למסך הבא',
       apple: 'הורדה מה-App Store', play: 'הורדה מ-Google Play', site: 'לאתר האפליקציה',
       more: 'עוד מ־KRO Studios', browse: 'כל האפליקציות של KRO Studios', download: 'הורדה', screen: 'צילום מסך',
-      kinds: {kino: 'חידון קולנוע קלאסי', echo: 'משחק קול הפוך · 18+', tanakh: 'חידון תנ״ך בעברית', 'half-life': 'חידון יצורים', dune: 'טריוויה על משחק אסטרטגיה', rap: 'טריוויה על היפ הופ', beer: 'חידון תוויות בירה', feed: 'משחק ארקייד'}
+      kinoDemo: 'נסו 3 חידות קולנוע',
+      kinds: {kino: 'קולנוע סובייטי בחידות מילים ברוסית', echo: 'משחק קול הפוך · 18+', tanakh: 'חידון תנ״ך בעברית', 'half-life': 'חידון יצורים', dune: 'טריוויה על משחק אסטרטגיה', rap: 'טריוויה על היפ הופ', beer: 'חידון תוויות בירה', feed: 'משחק ארקייד'}
     },
     ru: {
       choose: 'Выбрать приложение', close: 'Закрыть', language: 'Язык', code: 'RUS', hint: 'Коснитесь для смены экрана',
       apple: 'Загрузить в App Store', play: 'Скачать в Google Play', site: 'Сайт приложения',
       more: 'Другие приложения KRO Studios', browse: 'Все приложения KRO Studios', download: 'Скачать', screen: 'Скриншот',
-      kinds: {kino: 'Викторина о кино', echo: 'Игра с голосом · 18+', tanakh: 'Викторина о Танахе', 'half-life': 'Викторина о существах', dune: 'Викторина о стратегии', rap: 'Хип-хоп-викторина', beer: 'Викторина о пиве', feed: 'Аркада'}
+      kinoDemo: 'Сыграть 3 вопроса',
+      kinds: {kino: 'Угадайте слово по советскому кино · На русском', echo: 'Игра с голосом · 18+', tanakh: 'Викторина о Танахе', 'half-life': 'Викторина о существах', dune: 'Викторина о стратегии', rap: 'Хип-хоп-викторина', beer: 'Викторина о пиве', feed: 'Аркада'}
     }
   };
   for (const key of catalog.order) {
@@ -69,15 +72,28 @@
     const lang = i18n.getLanguage(), t = words[lang], {key,shot} = preview.getState();
     const app = catalog.apps[key];
     for (const [id,option] of options) option.setAttribute('aria-pressed',String(id === (stage.dataset.pendingApp || key)));
-    get('.current-name').textContent = app.title;
+    const title = get('.current-name');
+    if (key === 'kino') {
+      if (!title.firstElementChild) {
+        const link = document.createElement('a');
+        link.href = app.websiteUrl;
+        link.textContent = app.title;
+        title.replaceChildren(link);
+      }
+      title.firstElementChild.setAttribute('aria-label', app.title + ' · ' + t.site);
+    } else {
+      title.textContent = app.title;
+    }
     get('.current-name').lang = key === 'feed' ? 'ru' : 'en';
     get('.current-kind').textContent = t.kinds[key] || app.category;
     get('.caption-icon img').src = app.icon;
     dock.setAttribute('aria-label',t.download + ' · ' + app.title);
-    bind(website,app.websiteUrl,app.title + ' · ' + t.site);
+    const siteLabel = key === 'kino' ? t.kinoDemo : t.site;
+    const siteUrl = key === 'kino' ? app.websiteUrl + '#try' : app.websiteUrl;
+    bind(website,siteUrl,app.title + ' · ' + siteLabel);
     bind(apple,app.appStoreUrl,app.title + ' · ' + t.apple);
     bind(play,app.googlePlayUrl,app.title + ' · ' + t.play);
-    website.firstElementChild.textContent = t.site;
+    website.firstElementChild.textContent = siteLabel;
     setBadgeArtwork([apple,publisherApple], 'apple-'+lang+'.svg', t.apple);
     setBadgeArtwork([play,publisherPlay], 'play-'+lang+'.webp', t.play);
     chooser.querySelector('span').textContent = get('.picker h2').textContent = t.choose;

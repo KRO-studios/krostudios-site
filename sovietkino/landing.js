@@ -61,8 +61,8 @@
     "m-c-01": "moscow",
   });
   const safeFilms = new Set(["all", "shurik", ...Object.keys(films)]);
-  const safePlacements = new Set(["page", "hero", "question", "film_card", "result", "sticky", "footer", "download"]);
-  const eventNames = new Set(["page_view", "demo_start", "question_answered", "demo_complete", "store_click"]);
+  const safePlacements = new Set(["page", "hero", "question", "film_card", "result", "sticky", "footer", "download", "frame_preview"]);
+  const eventNames = new Set(["page_view", "demo_start", "question_answered", "demo_complete", "store_click", "frame_preview_answer"]);
 
   // This is an in-page integration hook, not an analytics service. It does not
   // persist answers, load a tracker or send requests. A separately configured
@@ -648,6 +648,33 @@
     filterFilms();
   };
 
+  const setupFramePreview = () => {
+    const sample = document.getElementById("frame-preview");
+    if (!sample) return;
+    const feedback = document.getElementById("frame-feedback");
+    const payoff = document.getElementById("frame-payoff");
+    const choices = sample.querySelectorAll("button[data-port-answer]");
+    for (const choice of choices) {
+      choice.addEventListener("click", () => {
+        if (choice.getAttribute("aria-disabled") === "true") return;
+        const correct = choice.dataset.portAnswer === "key";
+        choice.classList.add(correct ? "win" : "miss");
+        choice.setAttribute("aria-disabled", "true");
+        if (correct) {
+          for (const other of choices) other.setAttribute("aria-disabled", "true");
+          sample.classList.add("solved");
+          feedback.textContent = "Точно! Это ключ от чемодана.";
+          payoff.hidden = false;
+        } else {
+          feedback.textContent = choice.dataset.portAnswer === "ticket"
+            ? "Билет пригодится на пароходе. А чем открыть замок?"
+            : "Жетон здесь не поможет. Что подойдёт к замку?";
+        }
+        emit("frame_preview_answer", { placement: "frame_preview", outcome: correct ? "correct" : undefined });
+      });
+    }
+  };
+
   const setupStoreClicks = (quiz, hero) => {
     for (const link of document.querySelectorAll("a[href]")) {
       let url;
@@ -657,12 +684,13 @@
           ? "google_play" : null;
       if (!store) continue;
       link.addEventListener("click", () => {
-        const placement = link.closest("#quiz-result") ? "result"
+        const placement = link.closest("#frame-payoff") ? "frame_preview"
+          : link.closest("#quiz-result") ? "result"
           : link.closest(".mobile-download") ? "sticky"
             : link.closest(".feature-opening") ? "hero"
               : link.closest("#quiz-payoff") ? "question"
                 : link.closest(".final") ? "footer" : "download";
-        const film = placement === "question" ? quiz?.questionFilm()
+        const film = placement === "frame_preview" ? "all" : placement === "question" ? quiz?.questionFilm()
           : placement === "result" ? quiz?.roundFilm() : hero?.selectedFilm();
         emit("store_click", { placement, store, film: film || "all" });
       });
@@ -672,9 +700,19 @@
   const initialise = () => {
     document.documentElement.classList.add("js");
     const selection = initialSelection();
+    if (selection.film || selection.challenge) {
+      const archive = document.querySelector(".archive-reel");
+      const gallery = archive?.querySelector(".opening-gallery");
+      const sample = document.getElementById("frame-preview");
+      if (sample && gallery) {
+        sample.replaceWith(gallery);
+        archive.hidden = true;
+      }
+    }
     const quiz = setupQuiz(selection);
     const hero = setupHero(selection, quiz);
     setupFilmCatalog();
+    setupFramePreview();
     setupStoreClicks(quiz, hero);
     emit("page_view", { film: selection.challenge === "vasily-city" ? "gentlemen" : selection.film || "all", placement: "page" });
   };
