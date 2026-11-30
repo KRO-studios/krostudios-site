@@ -13,8 +13,10 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let paused=false;
   let screenshotFeedback=null;
+  let orbitPulse=null,contactButton=null;
+  const upcomingScreen=new Image();
   const cancelScreenshotFeedback=()=>{screenshotFeedback?.cancel();screenshotFeedback=null;};
-  nodeRoot.innerHTML=order.map((id,index)=>`<button type="button" class="app-node" data-world="${id}" aria-pressed="false" aria-label="Preview ${apps[id].title}"><span class="app-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="app-icon"><img src="${apps[id].icon}" alt="" width="76" height="76" draggable="false"></span><span class="app-title">${apps[id].title}</span><span class="app-status">${id==='echo'?'ANDROID · 18+':''}</span></button>`).join('');
+  nodeRoot.innerHTML=order.map((id,index)=>`<button type="button" class="app-node" data-world="${id}" aria-pressed="false" aria-label="Preview ${apps[id].title}"><span class="app-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="app-icon"><img src="${apps[id].icon}" alt="" width="76" height="76" draggable="false"></span><span class="orbit-pulse" aria-hidden="true"></span><span class="app-title">${apps[id].title}</span><span class="app-status">${id==='echo'?'ANDROID · 18+':''}</span></button>`).join('');
   phoneHost.innerHTML=`<div class="signal-device"><div class="signal-device-float"><div class="signal-device-rotator" tabindex="0" role="img" aria-label="Orange 3D phone displaying an app screenshot. Click the screen or press Enter to see the next screenshot. Drag or use arrow keys to rotate; Home resets; P pauses animation." aria-describedby="phone-accessible-hint"><img class="phone-render-fallback" src="${apps[key].fallbacks[shot]}" alt="" draggable="false"><span class="device-glass"><img class="signal-device-screen" src="${apps[key].shots[shot]}" alt="" draggable="false"></span></div></div><span class="sr-only" data-renderer-status></span><span class="phone-hint" aria-hidden="true">TAP SCREEN TO EXPLORE · DRAG TO ROTATE</span><span class="sr-only" id="phone-accessible-hint">Click or tap the screen to see the next screenshot. Select an app to change the gallery. Drag the phone horizontally to rotate it; vertical movement scrolls on touch screens. Arrow keys rotate. Enter or Space shows the next screenshot. Home resets. P pauses motion.</span></div>`;
   if(selected)selected.innerHTML='<div class="selected-identity"><strong class="selected-title"></strong><span class="selected-status"></span></div><a class="explore-link" target="_blank" rel="noopener noreferrer">Explore app ↗</a><button class="screen-next" type="button">Screen 1 / 2 →</button>';
   const designs=[['prism','prism-runway.html','Prism Runway'],['lab','signal-lab.html','Signal Lab'],['bridge','constellation-bridge.html','Constellation Bridge']];
@@ -32,10 +34,14 @@
   const device=phoneHost.querySelector('.signal-device');
   stage.dataset.app=key;
   const phone=window.KROPhone?.mount(device,{onRotate:rotation=>field?.setRotation(rotation),onScreenTap:()=>nextScreenshot()});
+  function clearPendingOrbit(){
+    nodeRoot.querySelector('.solar-planet[data-pending]')?.removeAttribute('data-pending');
+  }
   function select(next,nextShot=0,announce=true,writeURL=true){
     if(!order.includes(next))return;
     field?.cancelApproach?.();
     delete stage.dataset.pendingApp;
+    clearPendingOrbit();
     key=next;shot=normalizeShot(nextShot,key);stage.dataset.app=key;
     for(const node of nodeRoot.querySelectorAll('.app-node'))node.setAttribute('aria-pressed',String(node.dataset.world===key));
     const app=apps[key];
@@ -77,11 +83,50 @@
       return;
     }
     stage.dataset.pendingApp=next;
+    clearPendingOrbit();
+    nodeRoot.querySelector(`[data-world-id="${next}"]`)?.setAttribute('data-pending','');
+    // Start fetching the first visible image while the signal travels to the phone.
+    upcomingScreen.src=device.dataset.rendererState==='webgl'?apps[next].shots[0]:apps[next].fallbacks[0];
     stage.dispatchEvent(new CustomEvent('kro:previewrequest',{bubbles:true,detail:{key:next,origin}}));
     field.approach(origin,()=>select(next));
   }
+  function releaseOrbitContact(){
+    contactButton?.removeAttribute('data-contact');
+    contactButton=null;
+  }
+  function holdOrbitContact(event){
+    const button=event.target.closest('.app-node[data-world]');
+    if(!button)return;
+    releaseOrbitContact();
+    contactButton=button;
+    button.setAttribute('data-contact','');
+  }
+  nodeRoot.addEventListener('pointerdown',event=>{
+    if(event.isPrimary&&event.button===0)holdOrbitContact(event);
+  });
+  nodeRoot.addEventListener('pointerout',event=>{
+    if(contactButton?.contains(event.target)&&!contactButton.contains(event.relatedTarget))releaseOrbitContact();
+  });
+  nodeRoot.addEventListener('keydown',event=>{
+    if(!event.repeat&&(event.key===' '||event.key==='Enter'))holdOrbitContact(event);
+  });
+  window.addEventListener('keyup',event=>{
+    if(event.key===' '||event.key==='Enter')releaseOrbitContact();
+  },true);
+  for(const name of ['pointerup','pointercancel','blur','pagehide'])window.addEventListener(name,releaseOrbitContact);
+  nodeRoot.addEventListener('focusout',event=>{
+    if(contactButton===event.target)releaseOrbitContact();
+  });
   nodeRoot.addEventListener('click',event=>{
     const button=event.target.closest('.app-node[data-world]');if(!button)return;
+    orbitPulse?.cancel();
+    if(!reduced.matches&&!paused&&!document.hidden){
+      orbitPulse=button.querySelector('.orbit-pulse').animate?.([
+        {transform:'scale(.94)',opacity:.85},
+        {transform:'scale(1.14)',opacity:.57,offset:.42},
+        {transform:'scale(1.34)',opacity:0}
+      ],{duration:440,easing:'cubic-bezier(.2,.65,.3,1)'});
+    }
     const icon=button.querySelector('.app-icon').getBoundingClientRect();
     previewFrom(button.dataset.world,{clientX:icon.left+icon.width/2,clientY:icon.top+icon.height/2});
   });
@@ -94,14 +139,25 @@
     event.preventDefault();nodeRoot.querySelector(`[data-world="${order[next]}"]`).focus();
   });
   selected?.querySelector('.screen-next').addEventListener('click',nextScreenshot);
-  document.addEventListener('keydown',event=>{if(event.key.toLowerCase()==='p'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/INPUT|TEXTAREA|SELECT/.test(event.target.tagName)){paused=!paused;document.body.dataset.motion=paused?'paused':'running';if(paused)cancelScreenshotFeedback();phone?.setPaused(paused);field?.setPaused(paused);if(announcement)announcement.textContent=window.KROHomeI18n?.motionAnnouncement(paused)||(paused?'Motion paused. Press P to resume.':'Motion resumed.');}});
+  function toggleMotion(){
+    paused=!paused;
+    document.body.dataset.motion=paused?'paused':'running';
+    if(paused){cancelScreenshotFeedback();orbitPulse?.cancel();}
+    phone?.setPaused(paused);
+    field?.setPaused(paused);
+    if(announcement)announcement.textContent=window.KROHomeI18n?.motionAnnouncement(paused)||(paused?'Motion paused. Press P to resume.':'Motion resumed.');
+    stage.dispatchEvent(new CustomEvent('kro:motionchange'));
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.key.toLowerCase()==='p'&&!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))toggleMotion();
+  });
   window.addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);select(order.includes(q.get('app'))?q.get('app'):defaultKey,q.get('shot'),true,false);});
   select(key,shot,false,false);
   // The small fallback is fully interactive if WebGL is disabled or the folder is opened directly.
   // Its rotation is intentionally constrained because it is a single render, not a second fake shell.
-  window.KROPrototype={select,previewFrom,nextScreenshot,getState:()=>({key,shot,paused,renderer:device.dataset.rendererState}),phone,field};
-  reduced.addEventListener('change',()=>{if(reduced.matches)cancelScreenshotFeedback();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelScreenshotFeedback();});
+  window.KROPrototype={select,previewFrom,nextScreenshot,toggleMotion,getState:()=>({key,shot,paused,renderer:device.dataset.rendererState}),phone,field};
+  reduced.addEventListener('change',()=>{if(reduced.matches){cancelScreenshotFeedback();orbitPulse?.cancel();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelScreenshotFeedback();orbitPulse?.cancel();releaseOrbitContact();}});
 
   function mountField(canvas,container,host,nodes,motionPreference){
     if(!canvas)return null;

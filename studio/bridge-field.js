@@ -3,155 +3,194 @@
   'use strict';
   const mounted=new WeakMap();
   const EFFECT_DURATION=1.35;
-  const APPROACH_MS=420;
+  const APPROACH_MS=300;
   const TAU=Math.PI*2;
   const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
   const mix=(a,b,t)=>a+(b-a)*t;
   const GOLD=[240,195,115],ROSE=[232,142,188];
-  const light=[-.30,-.55,.78];
   const rgb=(tone,energy=1,alpha=1)=>{
     const color=GOLD.map((value,index)=>Math.round(clamp(mix(value,ROSE[index],clamp(tone))*energy,0,255)));
     return `rgba(${color[0]},${color[1]},${color[2]},${clamp(alpha)})`;
   };
-  // The approved drawing model stays private to the production field.
-  function createLiquidSilk(){
-    const columns=88,rows=10;
-    const materials=[
-      {phase:-.54,frequency:1.17,breadth:1,tone:.08,depth:.22,opacity:.82},
-      {phase:2.43,frequency:1.28,breadth:.80,tone:.78,depth:-.13,opacity:.68},
-      {phase:4.15,frequency:.98,breadth:.38,tone:.32,depth:-.45,opacity:.50}
-    ];
-    const sheets=materials.map(material=>({material,grid:Array.from({length:columns+1},()=>Array.from({length:rows+1},()=>({x:0,y:0,z:0}))),faces:[]}));
-    const faces=[];
-    for(const sheet of sheets)for(let column=0;column<columns;column++)for(let row=0;row<rows;row++){
-      const face={sheet,column,row,points:[sheet.grid[column][row],sheet.grid[column+1][row],sheet.grid[column+1][row+1],sheet.grid[column][row+1]],z:0};
-      sheet.faces.push(face);faces.push(face);
+  // Each row is one continuous warp thread. Projecting the same cross-section
+  // for the fabric and the threads lets the sheen roll over a real fold.
+  function createResponsiveSilk(){
+    const columns=108;
+    const layers=[
+      {rows:12,phase:1.7,width:.25,opacity:.38},
+      {rows:30,phase:2.65,width:.76,opacity:.76},
+      {rows:44,phase:0,width:1,opacity:.95}
+    ].map(layer=>({
+      ...layer,
+      x:Array.from({length:layer.rows+1},()=>new Float32Array(columns+1)),
+      y:Array.from({length:layer.rows+1},()=>new Float32Array(columns+1)),
+      fold:new Float32Array(columns+1),
+      flash:new Float32Array(columns+1)
+    }));
+    const warm=[234,155,72],rose=[221,109,157];
+    const glint=[255,235,210];
+    const bell=x=>Math.exp(-x*x);
+    let tiltX=0,tiltY=0,tension=0;
+    function trace(ctx,layer,row,reverse){
+      const xs=layer.x[row],ys=layer.y[row];
+      if(reverse){
+        for(let i=columns;i>=0;i--)ctx.lineTo(xs[i],ys[i]);
+      }else{
+        ctx.moveTo(xs[0],ys[0]);
+        for(let i=1;i<=columns;i++)ctx.lineTo(xs[i],ys[i]);
+      }
     }
-    let seed=61249,clock=0,world=0,bendX=0,bendY=0;
-    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-    const dust=Array.from({length:82},()=>({t:random(),u:random()*2-1,sheet:Math.floor(random()*3),speed:.007+random()*.009,phase:random()*TAU,size:.45+random()*1.15}));
-    const stars=Array.from({length:68},()=>({x:random(),y:random(),size:.4+random()*.8,phase:random()*TAU}));
-    const scratch={x:0,y:0,z:0};
+    function wash(ctx,x,y,rx,ry,color){
+      ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+      const gradient=ctx.createRadialGradient(0,0,0,0,0,1);
+      gradient.addColorStop(0,color);gradient.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore();
+    }
     function draw(ctx,scene){
-      const w=scene.w,h=scene.h;
-      if(!ctx||w<=0||h<=0)return;
-      const phone=scene.phone||{x:w*.51,y:h*.55,width:w*.27,height:h*.72};
-      const nodes=scene.nodes||[];
-      const intensity=clamp(Number(scene.intensity)||1,.35,1.7);
-      const animate=scene.motion!==false&&!scene.reduced;
-      if(animate)clock=Number(scene.time)||0;
-      const target=Math.max(0,nodes.findIndex(node=>node.key===scene.selectedKey))*.10;
-      world=animate?mix(world,target,1-Math.exp(-Math.min(.08,Number(scene.dt)||.033)*2.3)):target;
-      const mouse=scene.mouse||{x:0,y:0};
-      if(animate){bendX=clamp(Number(mouse.x)||0,-1,1);bendY=clamp(Number(mouse.y)||0,-1,1);}
-      const mx=bendX,my=bendY;
-      const amplitude=Math.min(phone.height*.205,w<600?114:152);
-      const breadth=Math.min(phone.height*.15,w*.175,112);
-      const centreY=phone.y+phone.height*.025;
-      const pulseAge=Number(scene.pulseAge),pulse=Number.isFinite(pulseAge)&&pulseAge>=0&&pulseAge<1.35;
-      const progress=pulse?clamp(pulseAge/1.35):1;
-      const pulsePower=pulse?Math.sin(progress*Math.PI)*Math.pow(1-progress,.3):0;
-      const selected=nodes.find(node=>node.key===scene.selectedKey&&node.r>0);
-      const sourceT=clamp(phone.x/w),direction=selected&&selected.x<phone.x?-1:1;
-      function point(t,u,material,out){
-        const a=t*TAU,flow=clock*.29;
-        const twist=a*.86+material.phase+Math.sin(a*1.22-flow)*.50+clock*.12+mx*.27;
-        const width=breadth*material.breadth*(.92+.12*Math.sin(a*1.7-flow));
-        const y=centreY+Math.sin(a*material.frequency+material.phase+flow+world)*amplitude;
-        out.x=w*(-.13+t*1.26)+Math.cos(twist)*u*width*.42+mx*14;
-        out.y=y+Math.sin(twist)*u*width+Math.sin(a*2.1-flow*.8+material.phase)*amplitude*.12+my*16;
-        out.z=Math.sin(a*1.58+material.phase-flow)*55+Math.cos(twist)*u*width*.75+material.depth*110;
-        // The convex cross-section makes the highlight roll across silk rather than a flat banner.
-        out.z+=Math.sin((u+1)*Math.PI*.5)*width*.28+Math.sin(a*2.6+u*2.2-flow)*3;
-        out.y+=Math.sin(a*3.1-flow+u*4.0)*u*2.0;
-        return out;
+      const {w,h,phone,time,pose,mouse}=scene;
+      if(w<2||h<2)return;
+      const moving=scene.motion&&!scene.reduced;
+      const dt=clamp(scene.dt,0,.08);
+      if(moving){
+        const follow=1-Math.exp(-dt*12);
+        tiltX=mix(tiltX,pose.x,follow);tiltY=mix(tiltY,pose.y,follow);
+        tension=mix(tension,pose.dragging?1:0,1-Math.exp(-dt*(pose.dragging?12:3.6)));
+      }else if(scene.reduced){
+        tiltX=0;tiltY=0;tension=0;
       }
+      const age=scene.pulseAge/EFFECT_DURATION;
+      const pulse=moving&&age>=0&&age<1;
+      const crest=pulse?.68*(1-Math.pow(1-age,1.8)):0;
+      const envelope=pulse?Math.sin(Math.min(1,age*5)*Math.PI*.5)*Math.pow(1-age,.72):0;
+      const lift=(.76+.24*tension)*(tiltX+.35*tiltY);
+      const amp=Math.min(h*.216,phone.height*.29,w<620?w*.202:172);
+      const breadth=Math.min(w*.185,phone.height*.175,h*.162,122);
+      const center=phone.y+phone.height*.055;
+      const origin=clamp(phone.x/w);
+      const pointerX=scene.reduced?0:mouse.x,pointerY=scene.reduced?0:mouse.y;
+      const drift=Math.sin(time*.155)*.145;
       ctx.save();
-      const ambient=ctx.createRadialGradient(phone.x,centreY,8,phone.x,centreY,Math.max(phone.height*.7,w*.48));
-      ambient.addColorStop(0,`rgba(162,85,101,${.075*intensity})`);ambient.addColorStop(.48,`rgba(124,80,48,${.035*intensity})`);ambient.addColorStop(1,'rgba(8,9,13,0)');
-      ctx.fillStyle=ambient;ctx.fillRect(0,0,w,h);
-      for(const star of stars){
-        const shine=(.12+.10*Math.sin(clock*.4+star.phase))*intensity;
-        ctx.fillStyle=rgb(star.x,1.12,shine);ctx.beginPath();ctx.arc(star.x*w,star.y*h,star.size,0,TAU);ctx.fill();
-      }
-      // Real adjacent surface derivatives determine metallic light and depth order.
-      for(const sheet of sheets){
-        for(let column=0;column<=columns;column++)for(let row=0;row<=rows;row++)point(column/columns,row/rows*2-1,sheet.material,sheet.grid[column][row]);
-        for(const face of sheet.faces)face.z=face.points.reduce((sum,p)=>sum+p.z,0)*.25;
-      }
-      faces.sort((a,b)=>a.z-b.z);
-      for(const face of faces){
-        const p=face.points,material=face.sheet.material,t=(face.column+.5)/columns,u=(face.row+.5)/rows*2-1;
-        const ax=p[1].x-p[0].x,ay=p[1].y-p[0].y,az=p[1].z-p[0].z;
-        const bx=p[3].x-p[0].x,by=p[3].y-p[0].y,bz=p[3].z-p[0].z;
-        let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
-        const normal=Math.hypot(nx,ny,nz)||1;nx/=normal;ny/=normal;nz/=normal;
-        const lighting=Math.abs(nx*light[0]+ny*light[1]+nz*light[2]);
-        const core=Math.pow(Math.max(0,1-u*u),1.4),sheen=Math.pow(lighting,17);
-        const tone=clamp(material.tone+(t-.5)*.40+Math.sin(t*TAU-world)*.055);
-        const travelling=Math.pow(.5+.5*Math.cos(t*28-clock*1.45+material.phase+u*1.8),14);
-        const tapCentre=sourceT+direction*progress*.70;
-        const signal=pulsePower*Math.exp(-Math.pow((t-tapCentre)*14,2));
-        const energy=(.35+lighting*.52+core*.14+sheen*.73+travelling*.085+signal*.46)*intensity;
-        const alpha=material.opacity*(.68+core*.22+sheen*.1);
-        const base=GOLD.map((value,index)=>mix(value,ROSE[index],tone));
-        const pearl=[255,mix(239,203,tone),mix(186,225,tone)];
-        const color=base.map((value,index)=>Math.round(clamp(value*(.35+energy*.50)+pearl[index]*(sheen*.45+core*.095+signal*.28),0,255)));
-        ctx.fillStyle=`rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
-        ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.lineTo(p[3].x,p[3].y);ctx.closePath();ctx.fill();
-      }
-      // Subpixel fibres and caustic seams give the cloth its fine woven finish.
-      ctx.globalCompositeOperation='lighter';
-      for(const sheet of sheets){
-        const material=sheet.material;
-        const thread=ctx.createLinearGradient(0,0,w,h*.1);
-        thread.addColorStop(0,rgb(material.tone,.98,.075*intensity));thread.addColorStop(.34,rgb(material.tone,1.2,.30*intensity));thread.addColorStop(.70,rgb(Math.min(1,material.tone+.2),1.12,.18*intensity));thread.addColorStop(1,rgb(material.tone,1.05,.08*intensity));
-        ctx.strokeStyle=thread;ctx.lineWidth=.48;
-        for(let row=0;row<=22;row++){
-          const u=row/22*2-1;ctx.beginPath();
-          for(let column=0;column<=columns;column++){const p=point(column/columns,u,material,scratch);if(!column)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
-          ctx.stroke();
+      wash(ctx,phone.x-w*.15,center+amp*.55,w*.47,amp*1.40,'rgba(141,71,41,.16)');
+      wash(ctx,phone.x+w*.22,center-amp*.36,w*.40,amp*1.24,'rgba(124,55,98,.15)');
+      for(let index=0;index<layers.length;index++){
+        const layer=layers[index],rear=index!==2;
+        for(let i=0;i<=columns;i++){
+          const v=i/columns*1.24-.12,angle=v*TAU;
+          const local=bell((v-origin)*2.5);
+          const arm=(v-origin)*2;
+          const flash=envelope*bell((Math.abs(v-origin)-crest)/.055);
+          layer.flash[i]=flash;
+          const side=rear?-1:1;
+          const flow=drift+side*.115*Math.sin(time*.25+layer.phase);
+          const body=rear
+            ? .62*Math.sin(angle*1.01+2.64+flow)+.19*Math.sin(angle*1.8+.65-flow)
+            : .87*Math.sin(angle*1.06+.34+flow)-.24*Math.sin(angle*1.86-.5-flow);
+          const loft=index===0?-.41:index===1?.17:0;
+          const cy=center+amp*(body+loft+local*(tiltY*.32+lift*arm*.78))
+            +amp*(pointerY*.063+Math.sin(time*.29-v*3+layer.phase)*.057)
+            +side*amp*.055*flash;
+          const cx=v*w+amp*(.11*Math.sin(angle*1.8+layer.phase)+lift*.24*local+pointerX*.035);
+          // Pinches read as a single edge-on thread at the turn. The bowed
+          // cross-section catches the light on the inside of each wide fold.
+          const twist=angle*(rear?1.51:1.40)+layer.phase-.84+.47*Math.sin(angle*1.27-.5+flow)
+            +.33*Math.sin(time*.21+v*3)+lift*.96*local;
+          const sn=Math.sin(twist),cs=Math.cos(twist);
+          layer.fold[i]=sn;
+          const spread=breadth*layer.width*(.85+.17*Math.cos(angle*1.6+layer.phase-flow));
+          for(let row=0;row<=layer.rows;row++){
+            const u=row/layer.rows*2-1,bow=1-u*u;
+            const flute=Math.sin(u*8.8+v*6+layer.phase+flow)*bow*.045;
+            layer.x[row][i]=cx+spread*(u*(cs*.34-sn*.19)+bow*sn*.13);
+            layer.y[row][i]=cy+spread*(u*sn+cs*bow*.34+flute);
+          }
         }
-        for(const u of[-.92,.20,.93]){
-          ctx.beginPath();for(let column=0;column<=columns;column++){const p=point(column/columns,u,material,scratch);if(!column)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
-          ctx.strokeStyle=rgb(material.tone,1.2,(u===.20?.18:.33)*intensity);ctx.lineWidth=u===.20?1.1:.8;ctx.shadowColor=rgb(material.tone,1.2,.8);ctx.shadowBlur=u===.20?13:5;ctx.stroke();
+        // A long painted swatch per strip avoids the seams of tiled polygons.
+        // Across a strip the broad satin reflection splits into two narrower
+        // metallic highlights, like a grazing light on a woven textile.
+        for(let row=0;row<layer.rows;row++){
+          const u=(row+.5)/layer.rows*2-1;
+          const paint=ctx.createLinearGradient(-w*.12,0,w*1.12,0);
+          for(let stop=0;stop<=12;stop++){
+            const t=stop/12,v=t*1.24-.12,i=Math.round(t*columns);
+            const fold=layer.fold[i];
+            const root=clamp(.08+v*.93+(rear?.27:-.07));
+            const hue=rear?1-root:root;
+            const ridgeline=fold*.64+.17*Math.sin(v*9+layer.phase+time*.21);
+            const broad=bell((u-ridgeline)*2.1);
+            const spec=bell((u-ridgeline)*9.6);
+            const rim=bell((Math.abs(u)-.99)*13)*(.32+.30*Math.abs(fold));
+            const reflection=layer.flash[i]*(.40+.60*broad);
+            const luminous=clamp(.055+.32*broad+.56*spec+rim*.22+reflection*.88);
+            const altitude=.52+.29*Math.abs(fold)+.08*Math.cos(u*6.4+v*7);
+            const color=warm.map((value,c)=>{
+              const base=mix(value,rose[c],hue)*altitude;
+              return Math.round(mix(base,glint[c]+(c===2?hue*18:0),luminous));
+            });
+            const alpha=clamp((.50+.25*broad+.23*spec+rim*.1+reflection*.14)*layer.opacity);
+            paint.addColorStop(t,`rgba(${color[0]},${color[1]},${color[2]},${alpha})`);
+          }
+          ctx.fillStyle=paint;ctx.beginPath();
+          trace(ctx,layer,row,false);trace(ctx,layer,row+1,true);ctx.closePath();ctx.fill();
         }
-        ctx.shadowBlur=0;
-      }
-      for(const mote of dust){
-        const t=(mote.t+clock*mote.speed)%1,p=point(t,mote.u,materials[mote.sheet],scratch);
-        const shine=(.22+.14*Math.sin(clock*.7+mote.phase))*intensity;
-        ctx.fillStyle=rgb(t,1.25,shine);ctx.beginPath();ctx.arc(p.x,p.y,mote.size,0,TAU);ctx.fill();
-      }
-      // A small constellation trail links the lightfront to the selected real app.
-      if(selected){
-        const sign=selected.x<phone.x?-1:1,x0=phone.x+sign*phone.width*.30,y0=phone.y+phone.height*.06;
-        const c1={x:x0+sign*Math.max(50,Math.abs(selected.x-x0)*.34),y:y0-45};
-        const c2={x:selected.x-sign*45,y:selected.y+35};
-        ctx.beginPath();ctx.moveTo(x0,y0);ctx.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,selected.x,selected.y);
-        ctx.strokeStyle=rgb(.72,1.1,.18*intensity);ctx.lineWidth=.65;ctx.stroke();
-        const travel=pulse?clamp(progress*1.1):(clock*.15)%1,v=1-travel;
-        const x=v**3*x0+3*v*v*travel*c1.x+3*v*travel*travel*c2.x+travel**3*selected.x;
-        const y=v**3*y0+3*v*v*travel*c1.y+3*v*travel*travel*c2.y+travel**3*selected.y;
-        ctx.fillStyle=rgb(.75,1.2,pulse?.88:.40);ctx.shadowColor='#ffc0de';ctx.shadowBlur=pulse?16:8;ctx.beginPath();ctx.arc(x,y,pulse?3.4:1.9,0,TAU);ctx.fill();ctx.shadowBlur=0;
-      }
-      if(pulse){
-        const envelope=Math.sin(progress*Math.PI)*Math.pow(1-progress,.3),radius=mix(phone.width*.36,Math.min(w*.62,phone.height*1.2),1-Math.pow(1-progress,2));
-        for(let echo=0;echo<2;echo++){
-          ctx.strokeStyle=rgb(.35+echo*.4,1.2,envelope*(echo?.20:.40)*intensity);ctx.lineWidth=echo?.7:1.2;ctx.shadowColor='#f1b3d1';ctx.shadowBlur=echo?3:12;
-          ctx.beginPath();ctx.ellipse(phone.x,phone.y,radius-echo*15,(radius-echo*15)*.58,-.12,0,TAU);ctx.stroke();
+        ctx.save();ctx.globalCompositeOperation='lighter';
+        // The fine, continuous striations carry the outgoing pressure pulse.
+        // Modulate their light along the drape so that the outer edge fades.
+        const fibre=ctx.createLinearGradient(-w*.12,0,w*1.12,0);
+        for(let stop=0;stop<=28;stop++){
+          const t=stop/28,i=Math.round(t*columns),v=t*1.24-.12;
+          const hue=rear?clamp(.92-v*.7):clamp(v*.94+.06);
+          const shine=.10+.16*Math.pow(Math.abs(layer.fold[i]),2)+.48*layer.flash[i];
+          fibre.addColorStop(t,rgb(hue,1.15,shine*layer.opacity));
         }
+        ctx.strokeStyle=fibre;
+        for(let row=0;row<=layer.rows;row++){
+          ctx.lineWidth=row===0||row===layer.rows?1.05:row%4===0?.72:.48;
+          ctx.beginPath();trace(ctx,layer,row,false);ctx.stroke();
+        }
+        if(index===2){
+          const reflection=ctx.createLinearGradient(0,0,w,0);
+          for(let j=0;j<=20;j++){
+            const v=j/20;
+            const energy=.025+.65*bell((v-.22-Math.sin(time*.28)*.036)/.10)
+              +.68*bell((v-.77-Math.cos(time*.24)*.044)/.09);
+            reflection.addColorStop(v,`rgba(255,${Math.round(216-v*30)},${Math.round(158+v*65)},${energy})`);
+          }
+          ctx.strokeStyle=reflection;ctx.beginPath();
+          for(let i=0;i<=columns;i++){
+            const v=i/columns*1.24-.12;
+            const ridge=layer.fold[i]*.64+.17*Math.sin(v*9+time*.21);
+            const row=(ridge+1)*.5*layer.rows,lo=Math.floor(row),weight=row-lo;
+            const x=mix(layer.x[lo][i],layer.x[lo+1][i],weight);
+            const y=mix(layer.y[lo][i],layer.y[lo+1][i],weight);
+            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          }
+          ctx.lineWidth=1.8;ctx.shadowColor='#ffbaa1';ctx.shadowBlur=10;ctx.stroke();
+          ctx.shadowBlur=0;ctx.lineWidth=.7;ctx.stroke();
+        }
+        if(pulse&&index===2){
+          // A tap lights several existing fibres in both directions from
+          // the display edge; the phone silhouette always occludes the cloth.
+          const gleam=ctx.createLinearGradient(0,0,w,0);
+          for(let j=0;j<=44;j++){
+            const v=j/44,strength=envelope*bell((Math.abs(v-origin)-crest)/.045);
+            gleam.addColorStop(v,`rgba(255,220,189,${strength*.86})`);
+          }
+          ctx.strokeStyle=gleam;ctx.lineWidth=1.15;
+          for(let row=7;row<layer.rows;row+=6){ctx.beginPath();trace(ctx,layer,row,false);ctx.stroke();}
+        }
+        ctx.restore();
       }
       ctx.restore();
     }
-    return{name:'Liquid Silk',draw,particleBudget:dust.length+stars.length};
+    return {draw};
   }
 
   function mount(canvas,stage,host,nodes,reduced){
     if(!canvas||!stage||!host||!nodes)return null;
     if(mounted.has(canvas))return mounted.get(canvas);
     const ctx=canvas.getContext('2d');if(!ctx)return null;
-    const silk=createLiquidSilk();
+    const silk=createResponsiveSilk();
+    const pose={x:0,y:0,dragging:false};
     canvas.style.zIndex='1';canvas.dataset.renderer='canvas2d';
     canvas.dataset.quality='liquid-silk';canvas.dataset.layers='3';
     let width=1,height=1,dpr=1,frame=0,renderCount=0,previous=0,time=0,delta=.033,targetWorld=null;
@@ -160,11 +199,16 @@
     let pointer={x:0,y:0},eased={x:0,y:0},rotation={x:0,y:0};
     let effectAge=EFFECT_DURATION,effectAnimated=false,pulseCount=0,selectionPulseCount=0,effectKey='',effectSource='';
     let incoming=null;
+    const comet=stage.querySelector('.orbit-comet');
+    const guide=stage.querySelector('.orbit-flight-path');
+    const supportsFlight=comet?.animate&&guide?.animate&&CSS.supports('offset-path','path("M 0 0 L 1 1")');
     const canAnimate=()=>!destroyed&&!stopped&&!reduced.matches&&visible&&pageActive&&!document.hidden;
 
     function cancelApproach(){
       if(!incoming)return;
-      clearTimeout(incoming.timer);
+      incoming.flight.onfinish=null;
+      incoming.flight.cancel();
+      incoming.trail.cancel();
       incoming=null;
     }
     function finishApproach(){
@@ -176,40 +220,31 @@
     function approach(origin,onArrive){
       cancelApproach();
       if(typeof onArrive!=='function'||destroyed)return;
-      if(!canAnimate()||!Number.isFinite(origin?.clientX)||!Number.isFinite(origin?.clientY)){
+      if(!supportsFlight||!canAnimate()||!Number.isFinite(origin?.clientX)||!Number.isFinite(origin?.clientY)){
         onArrive();return;
       }
       const bounds=stage.getBoundingClientRect();
       const from={x:origin.clientX-bounds.left,y:origin.clientY-bounds.top};
-      const side=from.x<anchor.x?-1:1;
-      const above=from.y<anchor.y-anchor.height*.44&&Math.abs(from.x-anchor.x)<anchor.width*.64;
-      const to=above
-        ?{x:anchor.x-anchor.width*.14,y:anchor.y-anchor.height*.50-3}
-        :{x:anchor.x+side*(anchor.width*.50+3),y:anchor.y+clamp((from.y-anchor.y)*.45,-anchor.height*.24,anchor.height*.22)};
-      incoming={from,to,onArrive,start:performance.now(),timer:setTimeout(finishApproach,APPROACH_MS)};
-      draw();
-    }
-    function drawApproach(){
-      if(!incoming)return;
-      const {from,to,start}=incoming;
-      const progress=clamp((performance.now()-start)/APPROACH_MS);
-      const t=progress*progress*(3-2*progress);
+      // The app can approach any edge as it revolves around the phone.
+      const vx=from.x-anchor.x,vy=from.y-anchor.y;
+      const edge=Math.min(1,anchor.width*.44/Math.max(1,Math.abs(vx)),anchor.height*.47/Math.max(1,Math.abs(vy)));
+      const to={x:anchor.x+vx*edge,y:anchor.y+vy*edge};
       const dx=to.x-from.x,dy=to.y-from.y,distance=Math.max(1,Math.hypot(dx,dy));
-      const bend=clamp(distance*.23,18,95)*(dx<0?-1:1);
+      const bend=clamp(distance*.2,6,76)*(dx<0?-1:1);
       const cx=(from.x+to.x)/2+dy/distance*bend,cy=(from.y+to.y)/2-dx/distance*bend;
-      // Split the curve at the moving bead for a continuous illuminated thread.
-      const qx=mix(from.x,cx,t),qy=mix(from.y,cy,t);
-      const x=mix(qx,mix(cx,to.x,t),t),y=mix(qy,mix(cy,to.y,t),t);
-      ctx.save();
-      ctx.globalCompositeOperation='lighter';
-      ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.quadraticCurveTo(cx,cy,to.x,to.y);
-      ctx.strokeStyle='rgba(231,170,159,.26)';ctx.lineWidth=.8;ctx.stroke();
-      const gradient=ctx.createLinearGradient(from.x,from.y,to.x+.01,to.y);
-      gradient.addColorStop(0,'#e8be78');gradient.addColorStop(1,'#f6a5ca');
-      ctx.strokeStyle=gradient;ctx.lineWidth=1.7;ctx.shadowBlur=6;ctx.shadowColor='#efa8c1';
-      ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.quadraticCurveTo(qx,qy,x,y);ctx.stroke();
-      ctx.fillStyle='#fff2d4';ctx.shadowBlur=13;ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fill();
-      ctx.restore();
+      const path=`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
+      guide.querySelector('path').setAttribute('d',path);
+      comet.style.offsetPath=`path("${path}")`;
+      comet.style.setProperty('--tail-length',clamp(distance*.15,9,38)+'px');
+      const flight=comet.animate([
+        {offsetDistance:'0%',opacity:0},
+        {offsetDistance:'17%',opacity:1,offset:.22},
+        {offsetDistance:'89%',opacity:1,offset:.78},
+        {offsetDistance:'100%',opacity:0}
+      ],{duration:APPROACH_MS,easing:'ease-in-out'});
+      const trail=guide.animate([{opacity:0},{opacity:.52,offset:.28},{opacity:0}],{duration:APPROACH_MS});
+      incoming={flight,trail,onArrive};
+      flight.onfinish=finishApproach;
     }
 
     function layout(){
@@ -219,26 +254,21 @@
       width=s.width;height=s.height;dpr=Math.min(window.devicePixelRatio||1,width<600?1.5:1.8);
       canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
       anchor={x:p.left-s.left+p.width/2,y:p.top-s.top+p.height/2,width:p.width,height:p.height};
-      links=Array.from(nodes.querySelectorAll('.app-node')).map(node=>{
-        const icon=node.querySelector('.app-icon'),r=(icon||node).getBoundingClientRect();
-        return{node,key:node.dataset.world,x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2,r:r.width/2};
-      });
+      links=Array.from(nodes.querySelectorAll('.app-node'));
       draw();
     }
     function selectedKey(){
-      return links[targetWorld]?.key||links.find(link=>link.node.getAttribute('aria-pressed')==='true')?.key||stage.dataset.app||'';
+      return links[targetWorld]?.dataset.world||links.find(node=>node.getAttribute('aria-pressed')==='true')?.dataset.world||stage.dataset.app||'';
     }
     function draw(){
       if(destroyed||!visible||!pageActive||document.hidden)return;
-      const key=selectedKey();
       ctx.clearRect(0,0,width,height);
       silk.draw(ctx,{
         w:width,h:height,time,dt:delta,
+        pose,
         mouse:{x:eased.x+rotation.x*.25,y:eased.y+rotation.y*.15},
-        phone:anchor,nodes:links.map(link=>({x:link.x,y:link.y,r:link.r,key:link.key,active:link.key===key})),
-        selectedKey:key,pulseAge:effectSource==='selection'?EFFECT_DURATION:effectAge,reduced:reduced.matches,motion:canAnimate(),intensity:1
+        phone:anchor,pulseAge:effectSource==='selection'?EFFECT_DURATION:effectAge,reduced:reduced.matches,motion:canAnimate()
       });
-      drawApproach();
       canvas.dataset.world=String(targetWorld??0);canvas.dataset.frame=String(++renderCount);
     }
     function tick(timestamp){
@@ -281,7 +311,15 @@
       setRotation(value){
         if(destroyed)return;
         rotation={x:Number(value?.x)||0,y:Number(value?.y)||0};
-        if(!canAnimate())draw();
+        // Older handset builds provide only normalized absolute Euler angles.
+        // The newer handset includes degree deltas from its published pose.
+        api.setPhonePose(value?.yaw??rotation.x*38+24,value?.pitch??rotation.y*20+5,value?.dragging);
+      },
+      setPhonePose(yaw,pitch,dragging=false){
+        if(destroyed||!Number.isFinite(yaw)||!Number.isFinite(pitch))return;
+        pose.x=clamp(yaw/(yaw<0?19:50),-1,1);
+        pose.y=clamp(pitch/22,-1,1);
+        pose.dragging=Boolean(dragging);
       },
       setPaused(value){if(destroyed)return;stopped=Boolean(value);sync();},refresh:layout,approach,cancelApproach,
       pulse(options={}){
@@ -291,10 +329,10 @@
         draw();if(effectAnimated&&!frame){previous=0;frame=requestAnimationFrame(tick);}
       },
       getState(){
-        return{renderer:'canvas2d',quality:'liquid-silk',frame:canvas.dataset.frame,layers:3,paused:stopped,reducedMotion:reduced.matches,
+        return{renderer:'canvas2d',quality:'liquid-silk',responsiveSilk:true,frame:canvas.dataset.frame,layers:3,paused:stopped,reducedMotion:reduced.matches,
           pulseCount,selectionPulseCount,effectAge,effectDuration:EFFECT_DURATION,effectActive:effectAnimated&&effectAge<EFFECT_DURATION,effectAnimated,
           // Feedback uses two lightfronts and a travelling bead, not an expanding particle pool.
-          particleBudget:silk.particleBudget,effectParticles:0,activeParticles:0,effectWaves:2,activeWaves:effectSource==='screen'&&effectAge<EFFECT_DURATION?2:0,approaching:incoming!==null,
+          particleBudget:0,effectParticles:0,activeParticles:0,effectWaves:2,activeWaves:effectSource==='screen'&&effectAge<EFFECT_DURATION?2:0,approaching:incoming!==null,
           effectSource,effectKey,selectedKey:selectedKey(),visible:visible&&pageActive&&!document.hidden,destroyed};
       },
       destroy(){
@@ -306,6 +344,7 @@
         window.removeEventListener('pagehide',onPageHide);window.removeEventListener('pageshow',onPageShow);mounted.delete(canvas);
       }
     };
+    canvas.dataset.silkMode='responsive';
     mounted.set(canvas,api);window.addEventListener('pagehide',onPageHide);window.addEventListener('pageshow',onPageShow);
     layout();sync();document.fonts.ready.then(()=>{if(!destroyed)layout();});
     return api;

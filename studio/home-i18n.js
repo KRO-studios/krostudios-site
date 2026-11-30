@@ -9,7 +9,7 @@
   const storageKey = 'kro-studio-language';
   const copy = Object.freeze({
     en: {
-      heroLead: 'Follow your', heroAccent: 'curiosity.', contact: 'Talk with us',
+      heroLead: 'Follow your', heroAccent: 'curiosity.', contact: 'Talk with us', contactShort: 'Email',
       website: 'Website', visitWebsite: 'Visit website', androidAvailable: 'ANDROID · 18+',
       title: 'KRO Studios — Follow your curiosity',
       description: 'Follow your curiosity with KRO Studios. Explore eight games and apps, from cinema and word puzzles to reverse-voice party play.',
@@ -36,7 +36,7 @@
       imagePreview: (name, website) => name + (website ? ' website preview' : ' app screenshot')
     },
     he: {
-      heroLead: 'תנו לסקרנות', heroAccent: 'להוביל.', contact: 'דברו איתנו',
+      heroLead: 'תנו לסקרנות', heroAccent: 'להוביל.', contact: 'דברו איתנו', contactShort: 'דוא״ל',
       website: 'לאתר', visitWebsite: 'לאתר', androidAvailable: 'אנדרואיד · 18+',
       title: 'KRO Studios — תנו לסקרנות להוביל',
       description: 'תנו לסקרנות להוביל עם KRO Studios. גלו שמונה משחקים ויישומים — מקולנוע וחידות מילים ועד משחקי מסיבה בקול הפוך.',
@@ -64,7 +64,7 @@
       categories: {kino: 'קולנוע רוסי', echo: 'משחק מסיבה בקול הפוך', tanakh: 'חידות מילים בעברית', 'half-life': 'טריוויה לא רשמית למעריצים', dune: 'טריוויה של אסטרטגיה קלאסית', rap: 'חידון תמונות של ראפרים', beer: 'חידון סמלי בירה', feed: 'משחק ארקייד ברוסית'}
     },
     ru: {
-      heroLead: 'Доверьтесь', heroAccent: 'любопытству.', contact: 'Напишите нам',
+      heroLead: 'Доверьтесь', heroAccent: 'любопытству.', contact: 'Напишите нам', contactShort: 'Почта',
       website: 'На сайт', visitWebsite: 'На сайт', androidAvailable: 'АНДРОИД · 18+',
       title: 'KRO Studios — Доверьтесь любопытству',
       description: 'Доверьтесь любопытству вместе с KRO Studios. Откройте восемь игр и приложений: от кино и словесных головоломок до вечеринок с голосом наоборот.',

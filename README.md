@@ -5,7 +5,7 @@ This repository is the static site served at `https://krostudios.com/`.
 ## Homepage and app downloads
 
 The homepage opens on SovietKino. Visitors can preview eight apps in the
-rotatable phone using the desktop constellation or the app chooser. The
+rotatable phone by selecting an orbiting icon or using the app chooser. The
 download bar follows the selected app. All eight games link to Google Play.
 SovietKino and Tanakh Quiz also link to their individual App Store listings.
 SovietKino, Tanakh Quiz and BlabFlip have separate promotional website links.
@@ -52,24 +52,22 @@ aspect ratio differs. The original16 phone renders and45 matching frames in
 `studio/assets/gallery-phones/` provide the same uncropped fallback appearance.
 The screenshot-change energy wave and handset glow remain enabled.
 
-`studio/bridge-field.js` renders three depth-sorted metallic cloth ribbons with
-fine fibres, rolling highlights, pointer response and a fixed pool of 150
-ambient particles. Canvas2D runs independently of the phone's actual WebGL
-renderer, so the selected silk treatment also works when WebGL is unavailable.
-App artwork drifts gently and the headline gradient shifts slowly.
+`studio/bridge-field.js` renders three layers of silk. Highlights travel along
+the fibres as the phone turns. The cloth uses Canvas2D and also reacts to the
+phone when its image fallback is active.
 
-Selecting an app sends a 420ms gold-to-rose highlight toward the phone. A newer
-selection replaces a pending one. With reduced motion, the preview changes immediately.
-Screenshot taps and Enter/Space send a 1.35-second gold/rose lightfront through
-the silk, with a short glow around the handset and a trail to the selected app.
-Repeated taps restart one effect rather than stacking animations or particles.
-Dragging and holding do not emit the signal.
-Paused/reduced-motion modes receive static field feedback with no phone glow.
+`studio/solar-orbits.js` positions the icons on two inclined ellipses around
+the handset on desktop and mobile. Hovering or focusing an icon holds it still.
+Pressing lights the rim. Releasing sends a ripple around the icon. Choosing
+a different app sends a 300ms spark to the phone and opens its gallery.
+A newer selection replaces a pending one. With reduced motion, icons rest
+in place and the preview switches immediately. Tapping the phone, or pressing
+Enter or Space on it, advances one screenshot and sends a 1.35-second wave
+through the silk.
 
-The hero heading and its container are transparent. The gold/rose gradient
-remains clipped to the text, while the live field, particles and tap signal
-continue behind the heading without a black rectangle or headline-shaped
-cutout. The field stops when hidden, paused, or reduced motion is requested.
+The gold/rose gradient is clipped to the headline text. The silk and the tap
+signal pass behind the transparent heading. The field stops when hidden,
+paused, or reduced motion is requested.
 
 Additional gallery QA and fallback generation live in the working project's
 `prototypes/world-atlas/tests/verify-phone-gallery.mjs`,

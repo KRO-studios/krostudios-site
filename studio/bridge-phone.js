@@ -29,6 +29,9 @@
     let dragging=false,pointerId=null,startX=0,startY=0,startYaw=0,startPitch=0,pressStarted=0,tapEligible=false;
     let lastX=0,lastY=0,lastMove=0,clock=0,previous=0,frame=0;
     let paused=false,active=true,visible=true,destroyed=false;
+    let horizontalDrag=false,dragGain=.26,idleWeight=1;
+    const limitYaw=value=>clamp(value,-52,44);
+    const limitPitch=value=>clamp(value,-22,22);
     function align() {
       const anchor=typeof options.getAnchor==='function'?options.getAnchor():null;
       if(anchor&&Number.isFinite(anchor.x)&&Number.isFinite(anchor.y)){
@@ -38,11 +41,11 @@
       if(typeof options.onLayoutChange==='function')options.onLayoutChange();
     }
     function apply(idle=true) {
-      const living=idle&&!paused&&!reduced.matches&&!dragging;
-      const float=living?Math.sin(clock*.67)*8+Math.sin(clock*.31)*2.5:0;
-      const breathingYaw=living?Math.sin(clock*.39)*3.8:0;
-      const breathingPitch=living?Math.sin(clock*.53+.8)*1.8:0;
-      const roll=defaultPose.roll+(living?Math.sin(clock*.36)*.9:0);
+      const weight=idle&&!paused&&!reduced.matches?idleWeight:0;
+      const float=(Math.sin(clock*.67)*8+Math.sin(clock*.31)*2.5)*weight;
+      const breathingYaw=Math.sin(clock*.39)*3.8*weight;
+      const breathingPitch=Math.sin(clock*.53+.8)*1.8*weight;
+      const roll=defaultPose.roll+Math.sin(clock*.36)*.9*weight;
       floater.style.transform='translateY('+float.toFixed(2)+'px)';
       if(rotor.dataset.renderer==='webgl')rotor.style.transform='none';
       if(renderer){renderer.setPose({yaw:yaw+breathingYaw,pitch:pitch+breathingPitch,roll});}
@@ -52,22 +55,28 @@
       rotor.style.setProperty('--phone-light-x',(50+(yaw+breathingYaw)*.7).toFixed(1)+'%');
       rotor.dataset.yaw=yaw.toFixed(2);rotor.dataset.pitch=pitch.toFixed(2);
       device.dataset.dragging=String(dragging);
-      if(typeof options.onRotate==='function')options.onRotate({x:yaw/38,y:pitch/20});
+      if(typeof options.onRotate==='function')options.onRotate({
+        x:yaw/38,y:pitch/20,
+        yaw:yaw-defaultPose.yaw,pitch:pitch-defaultPose.pitch,dragging
+      });
     }
     function canAnimate(){return active&&visible&&!destroyed&&!document.hidden&&!paused&&!reduced.matches;}
     function tick(timestamp) {
       frame=0;if(!canAnimate()){previous=0;return;}
-      if(previous&&timestamp-previous<1000/30){frame=requestAnimationFrame(tick);return;}
+      const moving=dragging||Math.abs(targetYaw-yaw)+Math.abs(targetPitch-pitch)>.05;
+      if(previous&&timestamp-previous<(moving?15:1000/30)){frame=requestAnimationFrame(tick);return;}
       const delta=previous?Math.min((timestamp-previous)/1000,.04):.016;
       previous=timestamp;clock+=delta;
-      if(!dragging){
-        if(Math.abs(velocityYaw)>.02||Math.abs(velocityPitch)>.02){
-          targetYaw=clamp(targetYaw+velocityYaw*delta,-38,38);targetPitch=clamp(targetPitch+velocityPitch*delta,-20,20);
-          const damp=Math.exp(-7*delta);velocityYaw*=damp;velocityPitch*=damp;
+      if(dragging){
+        yaw=targetYaw;pitch=targetPitch;
+      }else{
+        const easing=1-Math.exp(-16*delta);
+        yaw+=(targetYaw-yaw)*easing;pitch+=(targetPitch-pitch)*easing;
+        if(Math.abs(yaw-targetYaw)+Math.abs(pitch-targetPitch)<.015){
+          yaw=targetYaw;pitch=targetPitch;
         }
       }
-      const easing=1-Math.exp(-(dragging?22:10)*delta);
-      yaw+=(targetYaw-yaw)*easing;pitch+=(targetPitch-pitch)*easing;
+      idleWeight+=(Number(!dragging)-idleWeight)*(1-Math.exp(-8*delta));
       apply();frame=requestAnimationFrame(tick);
     }
     function sync() {
@@ -140,6 +149,10 @@
       if(!active||destroyed||!event.isPrimary||event.button!==0)return;
       tapEligible=typeof options.onScreenTap==='function'&&containsScreenPoint(event.clientX,event.clientY);pressStarted=performance.now();
       dragging=true;pointerId=event.pointerId;
+      // Pick up a settling handset exactly where it is drawn.
+      targetYaw=yaw;targetPitch=pitch;
+      horizontalDrag=false;
+      dragGain=clamp(62/Math.max(1,rotor.clientWidth),.18,.43);
       startX=lastX=event.clientX;startY=lastY=event.clientY;startYaw=targetYaw;startPitch=targetPitch;lastMove=performance.now();
       velocityYaw=velocityPitch=0;rotor.setPointerCapture(pointerId);sync();
     }
@@ -149,12 +162,20 @@
         const points=typeof event.getCoalescedEvents==='function'?event.getCoalescedEvents():[];
         if([...points,event].some(point=>Math.hypot(point.clientX-startX,point.clientY-startY)>tapDistance))tapEligible=false;
       }
+      const dx=event.clientX-startX,dy=event.clientY-startY;
+      if(!horizontalDrag){
+        // Leave vertical touch gestures with the page's native pan-y behavior.
+        if(Math.hypot(dx,dy)<=tapDistance||event.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))return;
+        horizontalDrag=true;
+      }
       const elapsed=Math.max(8,performance.now()-lastMove)/1000;
-      const sensitivity=event.pointerType==='touch'?.24:.22;
-      targetYaw=clamp(startYaw+(event.clientX-startX)*sensitivity,-38,38);
-      targetPitch=clamp(startPitch-(event.clientY-startY)*sensitivity*.7,-20,20);
-      velocityYaw=clamp((event.clientX-lastX)*sensitivity/elapsed,-110,110);
-      velocityPitch=clamp(-(event.clientY-lastY)*sensitivity*.7/elapsed,-75,75);
+      targetYaw=limitYaw(startYaw+dx*dragGain);
+      targetPitch=limitPitch(startPitch-dy*dragGain*.7);
+      const sampleYaw=clamp((event.clientX-lastX)*dragGain/elapsed,-110,110);
+      const samplePitch=clamp(-(event.clientY-lastY)*dragGain*.7/elapsed,-75,75);
+      const weight=1-Math.exp(-30*elapsed);
+      velocityYaw+=(sampleYaw-velocityYaw)*weight;
+      velocityPitch+=(samplePitch-velocityPitch)*weight;
       lastX=event.clientX;lastY=event.clientY;lastMove=performance.now();
       if(paused||reduced.matches){yaw=targetYaw;pitch=targetPitch;apply(false);}
     }
@@ -165,6 +186,12 @@
       const captured=pointerId;dragging=false;pointerId=null;
       if(tapped){targetYaw=startYaw;targetPitch=startPitch;velocityYaw=velocityPitch=0;}
       else if(!event||event.type==='pointercancel'||event.type==='lostpointercapture'||performance.now()-lastMove>100)velocityYaw=velocityPitch=0;
+      if(canAnimate()&&event?.type==='pointerup'){
+        // A short throw has a fixed destination, independent of the frame rate.
+        targetYaw=limitYaw(targetYaw+velocityYaw*.08);
+        targetPitch=limitPitch(targetPitch+velocityPitch*.08);
+      }
+      velocityYaw=velocityPitch=0;
       if(captured!==null&&rotor.hasPointerCapture(captured))rotor.releasePointerCapture(captured);
       sync();
       if(tapped&&!destroyed&&active)options.onScreenTap({source:'pointer',pointerType:event.pointerType});
@@ -172,7 +199,7 @@
     function reset() {finish();targetYaw=0;targetPitch=0;velocityYaw=velocityPitch=0;sync();}
     function keys(event) {
       const steps={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,4],ArrowDown:[0,-4]};
-      if(steps[event.key]){event.preventDefault();targetYaw=clamp(targetYaw+steps[event.key][0],-38,38);targetPitch=clamp(targetPitch+steps[event.key][1],-20,20);velocityYaw=velocityPitch=0;sync();}
+      if(steps[event.key]){event.preventDefault();targetYaw=limitYaw(targetYaw+steps[event.key][0]);targetPitch=limitPitch(targetPitch+steps[event.key][1]);velocityYaw=velocityPitch=0;sync();}
       else if(['Enter',' '].includes(event.key)&&typeof options.onScreenTap==='function'){
         event.preventDefault();if(!event.repeat&&active&&!destroyed)options.onScreenTap({source:'keyboard'});
       }

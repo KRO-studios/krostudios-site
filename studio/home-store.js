@@ -13,21 +13,21 @@
   const options = new Map();
   const words = {
     en: {
-      choose: 'Choose an app', close: 'Close', language: 'Language', code: 'ENG', hint: 'Tap for next screen',
+      choose: 'Choose an app', close: 'Close', language: 'Language', code: 'ENG', hint: 'Drag to turn · Tap for next screen',
       apple: 'Download on the App Store', play: 'Get it on Google Play', site: 'Visit app website',
       more: 'More from KRO Studios', browse: 'Browse all KRO Studios apps', download: 'Download', screen: 'Screenshot',
       kinoDemo: 'Try 3 film clues',
       kinds: {kino: 'Soviet film clues, Russian word answers', echo: 'Reverse-voice game · 18+', tanakh: 'Hebrew Bible trivia', 'half-life': 'Creature quiz', dune: 'Strategy trivia', rap: 'Hip-hop trivia', beer: 'Beer label quiz', feed: 'Arcade game'}
     },
     he: {
-      choose: 'בחרו אפליקציה', close: 'סגירה', language: 'שפה', code: 'HEB', hint: 'הקישו למסך הבא',
+      choose: 'בחרו אפליקציה', close: 'סגירה', language: 'שפה', code: 'HEB', hint: 'גררו לסיבוב · הקישו למסך הבא',
       apple: 'הורדה מה-App Store', play: 'הורדה מ-Google Play', site: 'לאתר האפליקציה',
       more: 'עוד מ־KRO Studios', browse: 'כל האפליקציות של KRO Studios', download: 'הורדה', screen: 'צילום מסך',
       kinoDemo: 'נסו 3 חידות קולנוע',
       kinds: {kino: 'קולנוע סובייטי בחידות מילים ברוסית', echo: 'משחק קול הפוך · 18+', tanakh: 'חידון תנ״ך בעברית', 'half-life': 'חידון יצורים', dune: 'טריוויה על משחק אסטרטגיה', rap: 'טריוויה על היפ הופ', beer: 'חידון תוויות בירה', feed: 'משחק ארקייד'}
     },
     ru: {
-      choose: 'Выбрать приложение', close: 'Закрыть', language: 'Язык', code: 'RUS', hint: 'Коснитесь для смены экрана',
+      choose: 'Выбрать приложение', close: 'Закрыть', language: 'Язык', code: 'RUS', hint: 'Тяните для поворота · Касание сменит экран',
       apple: 'Загрузить в App Store', play: 'Скачать в Google Play', site: 'Сайт приложения',
       more: 'Другие приложения KRO Studios', browse: 'Все приложения KRO Studios', download: 'Скачать', screen: 'Скриншот',
       kinoDemo: 'Сыграть 3 вопроса',

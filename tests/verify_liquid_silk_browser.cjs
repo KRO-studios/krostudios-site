@@ -93,6 +93,52 @@ async function neighboringTargets(page){
   });
   assert.deepEqual(collisions,[],'Every app name and destination stays clear of its neighboring icons');
 }
+async function appOrbits(page,{touch,reduced}){
+  const firstOrbit=page.locator('.solar-planet').first();
+  const position=()=>firstOrbit.evaluate(el=>el.style.transform);
+  const initial=await position();
+  if(reduced){
+    await page.waitForTimeout(100);
+    assert.equal(await position(),initial,'Reduced motion holds the orbits still');
+  }else{
+    await page.waitForFunction(initial=>document.querySelector('.solar-planet').style.transform!==initial,initial);
+  }
+  for(const [key,url] of Object.entries(urls)){
+    const planet=page.locator(`.solar-planet[data-world-id="${key}"]`);
+    const button=planet.locator('button[data-world]');
+    const point=await button.evaluate(el=>{
+      el.scrollIntoView({block:'nearest'});
+      const rect=el.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+      return {x,y,size:Math.min(el.offsetWidth,el.offsetHeight),reachable:el.contains(document.elementFromPoint(x,y))};
+    });
+    assert.ok(point.size>=(page.viewportSize().width<=900?48:54),'Orbit icons keep the enlarged target size');
+    assert.ok(point.reachable,'Orbit center receives input: '+key);
+    if(key==='kino'){
+      await page.evaluate(()=>{
+        document.addEventListener('click',event=>{
+          const ring=event.target.closest('.app-node')?.querySelector('.orbit-pulse');
+          window.orbitFeedbackAtClick={ring:ring?.getAnimations().length,comet:document.querySelector('.orbit-comet').getAnimations().length};
+        },{once:true});
+      });
+    }
+    if(touch){
+      await page.touchscreen.tap(point.x,point.y);
+    }else{
+      await page.mouse.move(point.x,point.y);
+      await page.mouse.down();
+      assert.equal(await button.getAttribute('data-contact'),'','The icon responds before the mouse is released');
+      await page.mouse.up();
+    }
+    if(key==='kino'){
+      await page.waitForFunction(()=>window.orbitFeedbackAtClick);
+      assert.deepEqual(await page.evaluate(()=>window.orbitFeedbackAtClick),{ring:reduced?0:1,comet:reduced?0:1},
+        'A genuine release starts one ripple and one flight only when motion is enabled');
+    }
+    await page.waitForFunction(key=>window.KROPrototype.getState().key===key,key);
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    assert.equal(await planet.locator('a[data-destination]').getAttribute('href'),url);
+  }
+}
 async function gestures(page,{fallback,touch,reduced}){
   await select(page,'kino',0,fallback);const before=await state(page),beforeEffect=await effect(page);
   await tap(page,touch);await screenReady(page,fallback);
@@ -152,21 +198,10 @@ async function motion(page){
         await page.goto(origin+'/?app=echo&shot=0&lang=en',{waitUntil:'networkidle'});
         await page.waitForFunction(()=>window.KROPrototype?.field?.getState&&window.KROHomeI18n&&['webgl','fallback'].includes(window.KROPrototype.getState().renderer));await page.evaluate(()=>document.fonts.ready);await screenReady(page,fallback);
         assert.equal((await state(page)).renderer,fallback?'fallback':'webgl','The genuine phone renderer survives the field upgrade');
-        const field=await effect(page);assert.equal(field.renderer,'canvas2d');assert.equal(field.layers,3);assert.equal(field.particleBudget,150,'The ambient particle pool remains bounded');
+        const field=await effect(page);assert.equal(field.renderer,'canvas2d');assert.equal(field.layers,3);assert.equal(field.particleBudget,0,'The responsive silk renders along its fibers without a particle pool');
         assert.deepEqual(await page.evaluate(()=>Object.fromEntries(window.KROCatalog.order.map(key=>[key,window.KROCatalog.apps[key].shots.length]))),counts,'All 61 genuine screenshots remain in their original app galleries');
         assert.equal(await page.locator('.app-node').count(),8);assert.equal(await page.locator('.orbit-site-link').count(),8);assert.equal(await page.locator('.app-node[data-world="echo"] .app-title').textContent(),'BlabFlip');
-        for(const[key,url]of Object.entries(urls)){
-          const button=page.locator(`.app-node[data-world="${key}"]`),link=page.locator(`.orbit-site-link[data-destination="${key}"]`);
-          let target=button;
-          if(!await button.isVisible()){
-            await page.locator('.choose').click();
-            target=page.locator(`#app-picker .pick-option[data-app="${key}"]`);
-          }
-          const r=await target.boundingBox();assert.ok(r.width>=44&&r.height>=44,'App previews retain touch targets');
-          await target.click();
-          await page.waitForFunction(key=>window.KROPrototype.getState().key===key,key);
-          assert.equal(await link.getAttribute('href'),url);
-        }
+        await appOrbits(page,{touch:width<=600,reduced});
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'The layout never overflows horizontally');
         await gestures(page,{fallback,touch:width<=600,reduced});
         if(!reduced)await page.keyboard.press('p');await page.waitForTimeout(100);

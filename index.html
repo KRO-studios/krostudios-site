@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="studio/constellation-bridge.css?v=orbit-home-1">
   <link rel="stylesheet" href="studio/bridge-orbit.css?v=orbit-home-1">
   <link rel="stylesheet" href="studio/homepage.css?v=kino-demo-1">
+  <link rel="stylesheet" href="studio/solar-orbits.css?v=app-orbits-1">
 </head>
 <body id="studio-home" data-design="bridge" data-site-access="orbit" data-asset-base="studio/">
   <header class="studio-header" id="contact" aria-label="KRO Studios and contact">
@@ -33,12 +34,14 @@
         </div>
       </div>
       <a class="studio-header-contact" href="mailto:hello@krostudios.com" aria-label="Talk with KRO Studios by email at hello@krostudios.com">
-        <span data-i18n="contact">Talk with us</span><span class="studio-contact-arrow" aria-hidden="true">↗</span>
+        <span data-i18n="contact">Talk with us</span><span class="contact-short" data-i18n="contactShort">Email</span><span class="studio-contact-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
   </header>
-  <main class="prototype signal-stage" data-app="kino" data-default-app="kino">
+  <main class="prototype signal-stage" data-app="kino" data-default-app="kino" data-silk="responsive">
     <canvas class="signal-field" aria-hidden="true"></canvas>
+    <svg class="orbit-flight-path" aria-hidden="true" focusable="false"><path fill="none" stroke="#f5c5ab" stroke-width="1"/></svg>
+    <span class="orbit-comet" aria-hidden="true"></span>
     <div class="bridge-halo" aria-hidden="true"></div>
     <div class="hero-copy"><h1><span class="hero-lead" data-i18n="heroLead">Follow your</span><span data-i18n="heroAccent">curiosity.</span></h1>
       <div class="choose-wrap" hidden>
@@ -59,13 +62,13 @@
           </div>
         </section>
       </div>
+      <div class="tip-row" hidden><span class="gesture-tip">Tap for next screen</span><span class="shot-count" dir="ltr"></span></div>
     </div>
     <div class="phone-host">
       <div class="signal-device"><div class="signal-device-float"><div class="signal-device-rotator">
         <img class="phone-render-fallback" src="studio/assets/bridge-phone-kino-0.webp" alt="SovietKino's actual app screen on an orange phone" draggable="false">
       </div></div></div>
     </div>
-    <div class="tip-row" hidden><span class="gesture-tip">Tap for next screen</span><span class="shot-count" dir="ltr"></span></div>
     <div class="scrim" aria-hidden="true" hidden></div>
     <nav class="world-index" aria-label="Preview an app or open its website"></nav>
     <noscript>
@@ -94,11 +97,12 @@
   <script defer src="studio/bridge-catalog.js?v=orbit-home-1"></script>
   <script defer src="studio/store-gallery.js?v=phone-gallery-1"></script>
   <script defer src="studio/home-catalog.js?v=store-dock-1"></script>
-  <script defer src="studio/home-i18n.js?v=store-dock-1"></script>
-  <script defer src="studio/bridge-phone.js?v=contained-effects-3"></script>
-  <script defer src="studio/bridge-field.js?v=store-dock-1"></script>
-  <script defer src="studio/common.js?v=store-dock-1"></script>
-  <script defer src="studio/site-access.js?v=store-dock-1"></script>
-  <script defer src="studio/home-store.js?v=kino-demo-1"></script>
+  <script defer src="studio/home-i18n.js?v=app-orbits-1"></script>
+  <script defer src="studio/bridge-phone.js?v=app-orbits-1"></script>
+  <script defer src="studio/bridge-field.js?v=app-orbits-1"></script>
+  <script defer src="studio/common.js?v=app-orbits-1"></script>
+  <script defer src="studio/site-access.js?v=app-orbits-1"></script>
+  <script defer src="studio/home-store.js?v=app-orbits-1"></script>
+  <script defer src="studio/solar-orbits.js?v=app-orbits-1"></script>
 </body>
 </html>

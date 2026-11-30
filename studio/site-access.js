@@ -34,6 +34,7 @@
       root.append(link);pairs.push({button,link});
     }
     orbitLayout=()=>{
+      if(root.querySelector('.solar-planet'))return;
       const bounds=root.getBoundingClientRect(),compact=!stage.dataset.defaultApp && matchMedia('(max-width: 1000px)').matches;
       for(const {button,link} of pairs){
         const r=button.getBoundingClientRect();

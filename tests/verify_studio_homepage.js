@@ -22,11 +22,11 @@ const expectedURLs = {
 const expectedScripts = [
   'studio/catalog.js', 'studio/bridge-catalog.js', 'studio/store-gallery.js', 'studio/home-catalog.js',
   'studio/home-i18n.js', 'studio/bridge-phone.js', 'studio/bridge-field.js',
-  'studio/common.js', 'studio/site-access.js', 'studio/home-store.js'
+  'studio/common.js', 'studio/site-access.js', 'studio/home-store.js', 'studio/solar-orbits.js'
 ];
 const expectedStyles = [
   'studio/common.css', 'studio/constellation-bridge.css',
-  'studio/bridge-orbit.css', 'studio/homepage.css'
+  'studio/bridge-orbit.css', 'studio/homepage.css', 'studio/solar-orbits.css'
 ];
 const attribute = (tag, name) => {
   const match = tag.match(new RegExp('(?:^|\\s)' + name + '\\s*=\\s*(["\\\'])([\\s\\S]*?)\\1', 'i'));
