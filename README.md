@@ -14,11 +14,13 @@ The chooser includes both public studio profiles.
 ### Website analytics
 
 All 16 content pages include `studio/site-analytics.js`. The three EchoDare
-redirects lead directly to the corresponding BlabFlip pages. Tracking is
-inactive until the public GA4 web stream ID for `https://krostudios.com` is
-configured in `measurementId` in that file and the change is deployed.
-In the stream settings, turn off Enhanced measurement. The site supplies its
-own events and strips query strings and fragments from the reported URLs.
+redirects lead directly to the corresponding BlabFlip pages. The production
+web stream for `https://krostudios.com` is configured in `measurementId`.
+The Google tag runs in a separate, empty first-party frame after consent.
+The page sends it a normalized URL and explicit interactions. Orbit changes,
+search terms, form contents and outbound query strings stay out of these events.
+Keep Enhanced measurement off in the stream settings for a report focused on
+the events the site supplies.
 
 Visitors can allow or decline analytics, and can revisit their choice in
 **Analytics settings** at the end of each page. Google’s tag loads on the
@@ -236,12 +238,11 @@ artwork approvals. The original public PNG/JPG paths remain available. Raw
 creative sources, private native captures, QA evidence and the standalone
 soundtrack are not exported.
 
-The page emits local `funnel_event` DOM events for `page_view`, `demo_start`,
-`question_answered`, `demo_complete` and `store_click`. Fields are allowlisted;
-raw guesses and raw query strings are excluded. These events are integration
-hooks only: no analytics script, network collector, persistent answer storage
-or GA4 Measurement ID is configured. A future consent-aware collector needs
-separate setup. Store opens must not be reported as confirmed app installs.
+The SovietKino demo emits local `funnel_event` DOM events for `page_view`,
+`demo_start`, `question_answered`, `demo_complete` and `store_click`. The
+demo keeps answers local. The shared website analytics integration independently
+counts consenting page views and store link clicks. Store clicks measure
+visits to a listing and do not establish whether a visitor installed the app.
 
 The desktop download area also offers a locally hosted QR code, visible above
 1000px. Scanning `assets/download-qr.svg` opens

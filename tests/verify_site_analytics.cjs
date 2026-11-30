@@ -10,6 +10,7 @@ const { chromium } = require(process.env.KRO_PLAYWRIGHT || (fs.existsSync(bundle
 const root = path.resolve(__dirname, '..');
 const origin = 'https://krostudios.com';
 const testId = 'G-KROTEST123';
+const frameSelector = 'iframe[data-kro-analytics-frame]';
 const consent = action => `[data-kro-analytics="${action}"]`;
 const contentTypes = {'.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.woff2':'font/woff2', '.json':'application/json', '.webmanifest':'application/manifest+json', '.mp4':'video/mp4'};
 
@@ -40,6 +41,7 @@ async function openSite(browser, measurementId, options = {}) {
     }
     if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') {
       assert.equal(url.searchParams.get('id'), testId);
+      assert.ok(route.request().frame().parentFrame(), 'Only the analytics frame may load Google code');
       tagRequests.push(url.href);
       return route.fulfill({contentType:'application/javascript', body:'window.kroTestTagLoaded = true;'});
     }
@@ -55,7 +57,16 @@ async function openSite(browser, measurementId, options = {}) {
   return {page, context, tagRequests, scriptErrors};
 }
 
-const commands = page => page.evaluate(() => (window.dataLayer || []).map(command => Array.from(command)));
+async function waitForTag(page) {
+  await page.waitForFunction(selector => document.querySelector(selector)?.contentWindow?.kroTestTagLoaded, frameSelector);
+  assert.equal(await page.evaluate(() => !!window.kroTestTagLoaded || !!window.dataLayer), false,
+    'No Google code or command queue is present in the page being measured');
+}
+
+const commands = page => page.evaluate(selector => {
+  const frame = document.querySelector(selector);
+  return Array.from(frame?.contentWindow?.dataLayer || [], command => Array.from(command));
+}, frameSelector);
 const events = async (page, name) => (await commands(page)).filter(c => c[0] === 'event' && c[1] === name).map(c => c[2]);
 const appReady = (page, key) => page.waitForFunction(key => window.KROPrototype?.getState().key === key, key);
 
@@ -69,6 +80,7 @@ async function consentChecks(browser) {
   const dormant = await openSite(browser, '');
   await dormant.page.goto(origin);
   assert.equal(await dormant.page.locator(consent('allow')).count(), 0);
+  assert.equal(await dormant.page.locator(frameSelector).count(), 0);
   assert.deepEqual(dormant.tagRequests, []);
   assert.deepEqual(await commands(dormant.page), []);
   await dormant.context.close();
@@ -81,6 +93,7 @@ async function consentChecks(browser) {
       assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= -1 && box.x + box.width <= 321);
     }
     assert.deepEqual(tagRequests, []);
+    assert.equal(await page.locator(frameSelector).count(), 0);
     await page.locator(consent('deny')).tap();
     await page.reload();
     await appReady(page, 'kino');
@@ -95,13 +108,16 @@ async function reportingChecks(browser) {
   const {page, context, tagRequests, scriptErrors} = await openSite(browser, testId);
   await page.goto(origin + '/index.html?private=secret-test#private', {referer:'https://example.com/source?private=secret-test'});
   await page.locator(consent('allow')).click();
-  await page.waitForFunction(() => window.kroTestTagLoaded);
+  await waitForTag(page);
   const init = (await commands(page)).find(c => c[0] === 'config' && c[1] === testId);
   assert.equal(init?.[2]?.send_page_view, false, 'Manual pageview is the sole initial pageview');
   const [first] = await events(page, 'page_view');
   assert.equal(first.page_location, origin + '/');
   assert.equal(first.page_referrer, 'https://example.com');
   assert.ok(!JSON.stringify(await commands(page)).includes('secret-test'));
+  assert.ok(!await page.locator(frameSelector).evaluate(frame =>
+    [frame.contentWindow.location.href, frame.contentDocument.referrer].some(value => value.includes('secret-test'))),
+    'The Google tag document has no access to query strings through its location or referrer');
   await page.locator('button[data-world="dune"]').click();
   await appReady(page, 'dune');
   await page.locator('.choose').click();
@@ -110,6 +126,8 @@ async function reportingChecks(browser) {
   await page.locator('.signal-device-rotator').focus();
   await page.keyboard.press('Enter');
   await page.evaluate(() => history.replaceState(null,'','/?app=tanakh&shot=2&lang=he'));
+  assert.equal(await page.locator(frameSelector).evaluate(frame => frame.contentWindow.location.search + frame.contentWindow.location.hash), '',
+    'Parent app and screenshot updates never reach the Google tag document URL');
   assert.deepEqual((await events(page, 'app_select')).map(e => [e.app_id, e.app_name, e.selection_source]), [
     ['dune','Dune 2 Tanks','orbit'], ['tanakh','Tanakh Quiz','picker']
   ]);
@@ -129,15 +147,16 @@ async function reportingChecks(browser) {
   ];
   for (const pathname of content) {
     await page.goto(origin + pathname + '?private=secret-test');
-    await page.waitForFunction(() => window.kroTestTagLoaded);
+    await waitForTag(page);
     assert.deepEqual((await events(page,'page_view')).map(e => e.page_location), [origin + pathname]);
   }
   const otherTab = await context.newPage();
   await otherTab.goto(origin);
-  await otherTab.waitForFunction(() => window.kroTestTagLoaded);
+  await waitForTag(otherTab);
   await page.locator(consent('settings')).click();
   await page.locator(consent('deny')).click();
-  await otherTab.waitForFunction(id => window['ga-disable-' + id] === true, testId);
+  await page.locator(frameSelector).waitFor({state:'detached'});
+  await otherTab.locator(frameSelector).waitFor({state:'detached'});
   await otherTab.locator('button[data-world="echo"]').click();
   await appReady(otherTab, 'echo');
   assert.deepEqual(await events(otherTab,'app_select'), []);
@@ -145,6 +164,13 @@ async function reportingChecks(browser) {
   await otherTab.reload();
   assert.deepEqual(await commands(otherTab), []);
   assert.equal(tagRequests.length, beforeReload);
+  await otherTab.locator(consent('settings')).click();
+  await otherTab.locator(consent('allow')).click();
+  await waitForTag(otherTab);
+  await waitForTag(page);
+  assert.deepEqual(await events(page, 'page_view'), [], 'A previously counted document stays counted once after regrant');
+  assert.deepEqual((await events(otherTab, 'page_view')).map(e => e.page_location), [origin + '/']);
+  assert.deepEqual(await events(otherTab, 'app_select'), [], 'Regrant starts a fresh frame with no denied clicks');
   assert.deepEqual(scriptErrors, []);
   await context.close();
 }

@@ -1,3 +1,21 @@
+/* The reporting frame has no visible content or interactive controls. */
+iframe[data-kro-analytics-frame] {
+  position: fixed;
+  left: -10px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  pointer-events: none;
+}
+/* Keep the reporting document below the automatic 90% scroll threshold.
+   A viewport-sized empty document otherwise records a scroll immediately. */
+html.kro-analytics-document, html.kro-analytics-document body {
+  min-height: 2400px;
+  overflow: hidden;
+}
+
 .kro-analytics {
   box-sizing: border-box;
   width: 100%;

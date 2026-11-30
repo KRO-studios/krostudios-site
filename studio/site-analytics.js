@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   // The public Web stream ID belongs to the KRO Studios Analytics account.
-  const measurementId = '';
+  const measurementId = 'G-M5V0BHDEQW';
   if (!/^G-[A-Z0-9]+$/.test(measurementId) ||
       !['https://krostudios.com', 'https://www.krostudios.com'].includes(location.origin)) return;
 
@@ -42,41 +42,53 @@
     page_title: document.title
   };
   let preference = readPreference();
-  let initialized = false;
+  let frame = null;
+  let ready = false;
+  const pending = [];
   let pageCounted = false;
 
-  function gtag() { window.dataLayer.push(arguments); }
   function send(name, fields = {}) {
     if (preference !== 'allow') return;
-    gtag('event', name, {...fields, ...pageDetails, send_to:measurementId});
+    const event = {name, fields};
+    if (ready) frame.contentWindow.postMessage({type:'kro.analytics.event', event}, location.origin);
+    else pending.push(event);
   }
   function applyPreference() {
     const allowed = preference === 'allow';
     window[disableKey] = !allowed;
-    if (!allowed) return;
-    if (!initialized) {
-      initialized = true;
-      window.dataLayer = window.dataLayer || [];
-      gtag('consent', 'default', {
-        analytics_storage:'granted', ad_storage:'denied',
-        ad_user_data:'denied', ad_personalization:'denied'
-      });
-      gtag('js', new Date());
-      gtag('config', measurementId, {
-        ...pageDetails, send_page_view:false, cookie_prefix:cookiePrefix,
-        cookie_domain:'krostudios.com', cookie_path:'/',
-        allow_google_signals:false, allow_ad_personalization_signals:false
-      });
-      const script = document.createElement('script');
-      script.async = true;
-      script.referrerPolicy = 'no-referrer';
-      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
-      document.head.append(script);
+    if (!allowed) {
+      if (frame) {
+        frame.contentWindow[disableKey] = true;
+        frame.remove();
+        frame = null;
+      }
+      ready = false;
+      pending.length = 0;
+      return;
     }
-    if (!pageCounted) {
+    if (frame) return;
+    // Google observes this empty document. Only the chosen events cross over
+    // from the actual page, where galleries, forms and private links live.
+    const child = document.createElement('iframe');
+    child.width = '1';
+    child.height = '1';
+    child.tabIndex = -1;
+    child.title = 'Website analytics';
+    child.setAttribute('aria-hidden', 'true');
+    child.setAttribute('data-kro-analytics-frame', '');
+    child.referrerPolicy = 'no-referrer';
+    child.src = '/studio/analytics-frame.html';
+    child.addEventListener('load', () => {
+      if (frame !== child || preference !== 'allow') return;
+      if (!pageCounted) pending.unshift({name:'page_view', fields:{}});
+      child.contentWindow.postMessage({
+        type:'kro.analytics.start', measurementId, pageDetails, cookiePrefix, events:pending.splice(0)
+      }, location.origin);
+      ready = true;
       pageCounted = true;
-      send('page_view');
-    }
+    }, {once:true});
+    frame = child;
+    document.body.append(child);
   }
   function forgetCookies() {
     for (const cookie of document.cookie.split(';')) {
