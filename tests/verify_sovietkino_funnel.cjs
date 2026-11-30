@@ -113,6 +113,17 @@ async function noOverflow(page) {
         return {cityMatched:true,previewDoesNotReset:true,explicitStartSelectsFilm:true};
       } finally { await context.close(); }
     });
+    await check('Film campaign promotes the reel and retains the complete catalogue', async () => {
+      const {context, page} = await open(browser, '?film=office');
+      try {
+        assert(await page.locator('.feature-opening #hero-scene').isVisible());
+        const catalogue = page.locator('#films #film-catalog');
+        await catalogue.locator('summary').click();
+        assert.equal(await catalogue.locator('.film-entry:visible').count(), 64);
+        await catalogue.locator('#film-search').fill('Служебный роман');
+        assert.equal(await catalogue.locator('.film-entry:visible').count(), 1);
+      } finally { await context.close(); }
+    });
     await check('Invalid campaign cannot select an external source or inject copy',async()=>{
       const {context,page}=await open(browser,'?film=https%3A%2F%2Fevil.invalid%2Fimage.jpg&challenge=%3Csvg%20onload%3Dalert(1)%3E');
       try {
@@ -126,7 +137,9 @@ async function noOverflow(page) {
     await check('Office preview is honest and keyboard focus follows it',async()=>{
       const {context,page}=await open(browser);
       try {
-        const card=page.locator('.film-card[data-preview-film="office"]');
+        const catalogue = page.locator('#film-catalog');
+        await catalogue.locator('summary').click();
+        const card = catalogue.getByRole('link', {name: /Служебный роман/});
         await card.focus(); await page.keyboard.press('Enter');
         assert.equal(await page.locator(':focus').getAttribute('id'),'hero-film');
         assert.equal(await page.locator('#hero-preview-action').getAttribute('href'),'#films');
@@ -134,6 +147,18 @@ async function noOverflow(page) {
         assert.equal(await page.locator('#film-search').inputValue(),'Служебный роман');
         assert.equal(await page.locator('#film-list .film-entry:visible').count(),1);
         return {noInventedSample:true,focusRepositioned:true};
+      } finally { await context.close(); }
+    });
+    await check('Film title starts its matching playable question', async () => {
+      const {context, page} = await open(browser);
+      try {
+        const catalogue = page.locator('#film-catalog');
+        await catalogue.locator('summary').click();
+        const title = catalogue.getByRole('link', {name: /Джентльмены удачи/});
+        await title.focus();
+        await page.keyboard.press('Enter');
+        const questions = JSON.parse(await page.locator('#quiz-data').textContent());
+        assert.equal(await page.locator('#quiz-clue').textContent(), questions.find(q => q.id === 'c-c-05').clue);
       } finally { await context.close(); }
     });
     await check('Reduced motion and data saving do not download hero loops',async()=>{

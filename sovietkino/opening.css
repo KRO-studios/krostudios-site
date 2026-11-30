@@ -139,3 +139,7 @@ body {background:#13261e}
 .reveal-caption .scene-origin {color:#e9c882}
 .reveal-feature>img {width:100%;max-width:430px;height:auto;justify-self:center}
 @media(max-width:650px) {.reveal-feature {grid-template-columns:minmax(0,1fr)}}
+
+.film-collection .opening-gallery + .film-library {margin-top:clamp(16px,2vw,28px)}
+.film-library a.film-title {color:var(--paper);text-underline-offset:.2em}
+.film-library a.film-title:hover {color:var(--gold)}

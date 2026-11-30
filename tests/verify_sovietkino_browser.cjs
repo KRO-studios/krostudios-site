@@ -82,6 +82,9 @@ async function testViewport(browser, spec) {
   report.viewports.push(evidence);
   try {
     await check(`${spec.name}: responsive first screen and store routes`, async () => {
+      const roundLink = page.locator('.feature-opening').getByRole('link', {name: 'Угадать три слова', exact: true});
+      assert.equal(await roundLink.getAttribute('href'), '#try');
+      assert.equal(await page.locator('#films #hero-scene').count(), 1, 'ordinary entry keeps film previews in the collection');
       const sizes = await assertNoOverflow(page);
       const firstScreen = await page.evaluate(() => {
         const visible = element => {
@@ -316,9 +319,9 @@ async function testFallbackAndMotion(browser) {
       assert(await fallbackAnswer.locator('strong').isVisible(), 'fallback answer is readable after revealing');
       assert(await page.locator('#quiz-answer').isDisabled(), 'no-script input must not pretend to submit answers');
       assert(await page.locator('#quiz-submit').isDisabled());
-      await page.locator('#film-catalog summary').click();
+      await page.locator('#films #film-catalog summary').click();
       assert(await page.locator('#film-catalog').evaluate(el => el.open), 'native catalog remains usable without scripts');
-      assert.equal(await page.locator('#film-list li.film-entry').count(), expectedCatalog.film_count);
+      assert.equal(await page.locator('#films #film-list li.film-entry:visible').count(), expectedCatalog.film_count);
       const links = await page.locator('a.store-option').evaluateAll(items => items.map(a => a.href));
       assert.equal(links.length, 8, 'all download anchors retain valid targets');
       assert.equal(await page.locator('a.store-option:visible').count(), 4, 'hero and final stores remain visible without scripts');

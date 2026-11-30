@@ -20,11 +20,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Советское кино: Угадай слово — киновикторина по 64 фильмам</title>
   <link rel="stylesheet" href="landing.css?v=20261108-funnel">
-  <link rel="stylesheet" href="opening.css?v=port-1">
+  <link rel="stylesheet" href="opening.css?v=film-library-1">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"MobileApplication","name":"Советское кино: Угадай слово","description":"Бесплатная русская игра в слова и киновикторина по 64 советским фильмам: герои, актёры, цитаты, кинофакты и слово дня.","applicationCategory":"GameApplication","operatingSystem":"Android, iOS","inLanguage":"ru","url":"https://krostudios.com/sovietkino/","downloadUrl":["https://play.google.com/store/apps/details?id=com.krostudios.sovietkino","https://apps.apple.com/app/id6812753192"],"image":"https://krostudios.com/sovietkino/assets/feature-graphic.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Kro Studios","url":"https://krostudios.com/"}}
   </script>
-  <script defer src="landing.js?v=port-1"></script>
+  <script defer src="landing.js?v=film-library-1"></script>
   <script defer src="../studio/site-analytics.js"></script>
 </head>
 <body>
@@ -49,7 +49,7 @@
           <a class="store-option store-option--google" data-cta-placement="hero" href="https://play.google.com/store/apps/details?id=com.krostudios.sovietkino&amp;utm_source=krostudios&amp;utm_medium=website&amp;utm_campaign=sovietkino_landing"><span class="store-device">Телефоны и планшеты Android</span><img class="store-badge" src="assets/google-play-badge-ru.png" width="167" height="65" alt="Скачать игру из Google Play"></a>
         </div>
           </div>
-          <a class="marquee-demo" href="#try" data-start-challenge>Сыграть три вопроса на сайте</a>
+          <a class="marquee-demo" href="#try" data-start-challenge>Угадать три слова</a>
         </div>
         <article class="port-sample" id="frame-preview" aria-labelledby="frame-question">
           <div class="port-photo">
@@ -73,7 +73,7 @@
           </div>
         </article>
       </div>
-      <div class="shell marquee-nav"><nav aria-label="Об игре"><a href="#screenshots">Экраны игры</a><a href="#coming">В версии 1.1</a><a href="#films">Коллекция фильмов</a></nav>
+      <div class="shell marquee-nav"><nav aria-label="Об игре"><a href="#screenshots">Экраны игры</a><a href="#coming">В версии 1.1</a><a href="#films">Фильмы в игре</a></nav>
         <aside class="desktop-qr" aria-labelledby="desktop-qr-title">
             <a class="desktop-qr-link" href="https://krostudios.com/sovietkino/#download" aria-label="Открыть страницу игры с кнопками App Store и Google Play"><img src="assets/download-qr.svg" width="164" height="164" alt="QR-код для скачивания игры на телефон" decoding="async"></a>
             <div><p class="desktop-qr-title" id="desktop-qr-title">Продолжите на телефоне</p><p class="desktop-qr-copy">Наведите камеру на QR-код, чтобы открыть магазины.</p></div>
@@ -127,8 +127,8 @@
       </article>
     </section>
 
-    <section class="shell section archive-reel" aria-labelledby="archive-title">
-      <div class="archive-heading"><p class="marquee-kicker">Иллюстрации из игры</p><h2 id="archive-title">Выберите свой фильм</h2></div>
+    <section class="shell section film-collection" id="films" aria-labelledby="films-title">
+      <div class="archive-heading" id="archive-title"><h2 id="films-title">Фильмы в игре</h2></div>
       <div class="hero-art opening-gallery">
         <figure class="opening-reel">
           <div class="reel-strip"><div class="reel-stage">
@@ -145,27 +145,22 @@
           </figcaption>
         </figure>
         <div class="cinema-foot"><a id="hero-preview-action" href="#try" data-start-challenge>Сыграть вопрос из фильма →</a><button class="motion-toggle js-only" id="motion-toggle" type="button" aria-pressed="false" disabled>Включить анимацию</button></div>
-        <div class="scene-selector js-only"><div class="selector-heading"><p class="selector-label">Выберите знакомый фильм</p><button class="collection-preview" type="button" data-preview-film="collection" aria-pressed="false" disabled>Все фильмы ↻</button></div><div class="scene-thumbs" aria-label="Иллюстрации из фильмов"><button class="scene-thumb" type="button" data-preview-film="gentlemen" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Джентльмены удачи" disabled><img src="assets/web/hero-gentlemen-of-fortune-600.webp" width="600" height="222" alt="" decoding="async"><span>Джентльмены удачи</span></button><button class="scene-thumb" type="button" data-preview-film="diamond" aria-pressed="true" aria-label="Посмотреть иллюстрацию: Бриллиантовая рука" disabled><img src="assets/web/hero-diamond-arm-600.webp" width="600" height="222" alt="" decoding="async"><span>Бриллиантовая рука</span></button><button class="scene-thumb" type="button" data-preview-film="irony" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Ирония судьбы" disabled><img src="assets/web/hero-irony-of-fate-600.webp" width="600" height="222" alt="" decoding="async"><span>Ирония судьбы</span></button><button class="scene-thumb" type="button" data-preview-film="office" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Служебный роман" disabled><img src="assets/web/hero-office-romance-600.webp" width="600" height="222" alt="" decoding="async"><span>Служебный роман</span></button><button class="scene-thumb" type="button" data-preview-film="moscow" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Москва слезам не верит" disabled><img src="assets/web/hero-moscow-600.webp" width="600" height="222" alt="" decoding="async"><span>Москва слезам не верит</span></button><button class="scene-thumb" type="button" data-preview-film="kin-dza-dza" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Кин-дза-дза!" disabled><img src="assets/web/hero-kin-dza-dza-600.webp" width="600" height="222" alt="" decoding="async"><span>Кин-дза-дза!</span></button></div></div>
+        <div class="scene-selector js-only"><div class="selector-heading"><p class="selector-label">Выберите знакомый фильм</p><button class="collection-preview" type="button" data-preview-film="collection" aria-pressed="false" disabled>Киноколлаж</button></div><div class="scene-thumbs" aria-label="Иллюстрации из фильмов"><button class="scene-thumb" type="button" data-preview-film="gentlemen" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Джентльмены удачи" disabled><img src="assets/web/hero-gentlemen-of-fortune-600.webp" width="600" height="222" alt="" decoding="async"><span>Джентльмены удачи</span></button><button class="scene-thumb" type="button" data-preview-film="diamond" aria-pressed="true" aria-label="Посмотреть иллюстрацию: Бриллиантовая рука" disabled><img src="assets/web/hero-diamond-arm-600.webp" width="600" height="222" alt="" decoding="async"><span>Бриллиантовая рука</span></button><button class="scene-thumb" type="button" data-preview-film="irony" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Ирония судьбы" disabled><img src="assets/web/hero-irony-of-fate-600.webp" width="600" height="222" alt="" decoding="async"><span>Ирония судьбы</span></button><button class="scene-thumb" type="button" data-preview-film="office" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Служебный роман" disabled><img src="assets/web/hero-office-romance-600.webp" width="600" height="222" alt="" decoding="async"><span>Служебный роман</span></button><button class="scene-thumb" type="button" data-preview-film="moscow" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Москва слезам не верит" disabled><img src="assets/web/hero-moscow-600.webp" width="600" height="222" alt="" decoding="async"><span>Москва слезам не верит</span></button><button class="scene-thumb" type="button" data-preview-film="kin-dza-dza" aria-pressed="false" aria-label="Посмотреть иллюстрацию: Кин-дза-дза!" disabled><img src="assets/web/hero-kin-dza-dza-600.webp" width="600" height="222" alt="" decoding="async"><span>Кин-дза-дза!</span></button></div></div>
       </div>
 
-    </section>
-
-    <section class="shell section film-section" id="films" aria-labelledby="films-title">
-      <div class="film-intro"><p class="eyebrow">Большая коллекция знакомых историй</p><h2 id="films-title">64 фильма.<br>Знакомые истории.</h2><p class="section-lead">В игре — 64 фильма. Угадайте слово по подсказке, вспомните цитаты из советских фильмов, любимых героев и актёров. Найдите свою историю в полной коллекции.</p><p class="catalog-footnote">Вопросы о фильмах и героях. Иллюстрации созданы для игры — это не кадры из кино.</p></div>
-      <div><div class="film-featured js-only" aria-label="Выберите фильм из коллекции"><button class="film-card" type="button" data-preview-film="gentlemen" data-question-id="c-c-05" aria-pressed="false" disabled><img src="assets/web/hero-gentlemen-of-fortune-600.webp" width="600" height="222" alt="" loading="lazy" decoding="async"><span class="film-card-copy"><strong>Джентльмены удачи</strong><span>Попробовать вопрос ↗</span></span></button><button class="film-card" type="button" data-preview-film="diamond" data-question-id="g-a-01" aria-pressed="false" disabled><img src="assets/web/hero-diamond-arm-600.webp" width="600" height="222" alt="" loading="lazy" decoding="async"><span class="film-card-copy"><strong>Бриллиантовая рука</strong><span>Попробовать вопрос ↗</span></span></button><button class="film-card" type="button" data-preview-film="irony" data-question-id="r-f-01" aria-pressed="false" disabled><img src="assets/web/hero-irony-of-fate-600.webp" width="600" height="222" alt="" loading="lazy" decoding="async"><span class="film-card-copy"><strong>Ирония судьбы</strong><span>Попробовать вопрос ↗</span></span></button><button class="film-card" type="button" data-preview-film="office" aria-pressed="false" disabled><img src="assets/web/hero-office-romance-600.webp" width="600" height="222" alt="" loading="lazy" decoding="async"><span class="film-card-copy"><strong>Служебный роман</strong><span>Посмотреть иллюстрацию ↗</span></span></button><button class="film-card" type="button" data-preview-film="moscow" data-question-id="m-c-01" aria-pressed="false" disabled><img src="assets/web/hero-moscow-600.webp" width="600" height="222" alt="" loading="lazy" decoding="async"><span class="film-card-copy"><strong>Москва слезам не верит</strong><span>Попробовать вопрос ↗</span></span></button><button class="film-card" type="button" data-preview-film="kin-dza-dza" data-question-id="d-p-01" aria-pressed="false" disabled><img src="assets/web/hero-kin-dza-dza-600.webp" width="600" height="222" alt="" loading="lazy" decoding="async"><span class="film-card-copy"><strong>Кин-дза-дза!</strong><span>Попробовать вопрос ↗</span></span></button></div>
       <details class="film-library" id="film-catalog"><summary>Посмотреть все 64 фильма</summary><div class="catalog-content"><div class="catalog-search js-only"><label for="film-search">Найдите фильм по названию или году</label><input id="film-search" type="search" autocomplete="off" placeholder="Например, «Мимино» или 1973"><p id="film-count" role="status" aria-live="polite">Все 64 фильма</p></div><ul class="film-catalog-list" id="film-list"><li class="film-entry" data-search="12 стульев 1971"><span class="film-title">12 стульев</span><span class="film-meta">1971</span></li>
 <li class="film-entry" data-search="Афоня 1975"><span class="film-title">Афоня</span><span class="film-meta">1975</span></li>
 <li class="film-entry" data-search="Баллада о солдате 1959"><span class="film-title">Баллада о солдате</span><span class="film-meta">1959</span></li>
 <li class="film-entry" data-search="Белое солнце пустыни 1970"><span class="film-title">Белое солнце пустыни</span><span class="film-meta">1970</span></li>
 <li class="film-entry" data-search="Берегись автомобиля 1966"><span class="film-title">Берегись автомобиля</span><span class="film-meta">1966</span></li>
 <li class="film-entry" data-search="Большая перемена 1972"><span class="film-title">Большая перемена</span><span class="film-meta">1972</span></li>
-<li class="film-entry" data-search="Бриллиантовая рука 1969"><span class="film-title">Бриллиантовая рука</span><span class="film-meta">1969</span></li>
+<li class="film-entry" data-search="Бриллиантовая рука 1969"><a class="film-title" href="?film=diamond#try" data-preview-film="diamond" data-question-id="g-a-01" aria-label="Угадать слово по фильму «Бриллиантовая рука»">Бриллиантовая рука</a><span class="film-meta">1969</span></li>
 <li class="film-entry" data-search="Вокзал для двоих 1982"><span class="film-title">Вокзал для двоих</span><span class="film-meta">1982</span></li>
 <li class="film-entry" data-search="Гусарская баллада 1962"><span class="film-title">Гусарская баллада</span><span class="film-meta">1962</span></li>
 <li class="film-entry" data-search="Дайте жалобную книгу 1965"><span class="film-title">Дайте жалобную книгу</span><span class="film-meta">1965</span></li>
 <li class="film-entry" data-search="Девушка без адреса 1957"><span class="film-title">Девушка без адреса</span><span class="film-meta">1957</span></li>
 <li class="film-entry" data-search="Деловые люди 1962"><span class="film-title">Деловые люди</span><span class="film-meta">1962</span></li>
-<li class="film-entry" data-search="Джентльмены удачи 1971"><span class="film-title">Джентльмены удачи</span><span class="film-meta">1971</span></li>
+<li class="film-entry" data-search="Джентльмены удачи 1971"><a class="film-title" href="?film=gentlemen#try" data-preview-film="gentlemen" data-question-id="c-c-05" aria-label="Угадать слово по фильму «Джентльмены удачи»">Джентльмены удачи</a><span class="film-meta">1971</span></li>
 <li class="film-entry" data-search="Добро пожаловать, или Посторонним вход воспрещён 1964"><span class="film-title">Добро пожаловать, или Посторонним вход воспрещён</span><span class="film-meta">1964</span></li>
 <li class="film-entry" data-search="Дорогая Елена Сергеевна 1988"><span class="film-title">Дорогая Елена Сергеевна</span><span class="film-meta">1988</span></li>
 <li class="film-entry" data-search="Жестокий романс 1984"><span class="film-title">Жестокий романс</span><span class="film-meta">1984</span></li>
@@ -175,16 +170,16 @@
 <li class="film-entry" data-search="Иван Васильевич меняет профессию 1973"><span class="film-title">Иван Васильевич меняет профессию</span><span class="film-meta">1973</span></li>
 <li class="film-entry" data-search="Иваново детство 1962"><span class="film-title">Иваново детство</span><span class="film-meta">1962</span></li>
 <li class="film-entry" data-search="Инкогнито из Петербурга 1977"><span class="film-title">Инкогнито из Петербурга</span><span class="film-meta">1977</span></li>
-<li class="film-entry" data-search="Ирония судьбы, или С лёгким паром! 1976"><span class="film-title">Ирония судьбы, или С лёгким паром!</span><span class="film-meta">1976</span></li>
+<li class="film-entry" data-search="Ирония судьбы, или С лёгким паром! 1976"><a class="film-title" href="?film=irony#try" data-preview-film="irony" data-question-id="r-f-01" aria-label="Угадать слово по фильму «Ирония судьбы, или С лёгким паром!»">Ирония судьбы, или С лёгким паром!</a><span class="film-meta">1976</span></li>
 <li class="film-entry" data-search="Кавказская пленница, или Новые приключения Шурика 1967"><span class="film-title">Кавказская пленница, или Новые приключения Шурика</span><span class="film-meta">1967</span></li>
 <li class="film-entry" data-search="Карнавальная ночь 1956"><span class="film-title">Карнавальная ночь</span><span class="film-meta">1956</span></li>
-<li class="film-entry" data-search="Кин-дза-дза! 1986"><span class="film-title">Кин-дза-дза!</span><span class="film-meta">1986</span></li>
+<li class="film-entry" data-search="Кин-дза-дза! 1986"><a class="film-title" href="?film=kin-dza-dza#try" data-preview-film="kin-dza-dza" data-question-id="d-p-01" aria-label="Угадать слово по фильму «Кин-дза-дза!»">Кин-дза-дза!</a><span class="film-meta">1986</span></li>
 <li class="film-entry" data-search="Курьер 1986"><span class="film-title">Курьер</span><span class="film-meta">1986</span></li>
 <li class="film-entry" data-search="Летят журавли 1957"><span class="film-title">Летят журавли</span><span class="film-meta">1957</span></li>
 <li class="film-entry" data-search="Любовь и голуби 1985"><span class="film-title">Любовь и голуби</span><span class="film-meta">1985</span></li>
 <li class="film-entry" data-search="Место встречи изменить нельзя 1979"><span class="film-title">Место встречи изменить нельзя</span><span class="film-meta">1979</span></li>
 <li class="film-entry" data-search="Мимино 1977"><span class="film-title">Мимино</span><span class="film-meta">1977</span></li>
-<li class="film-entry" data-search="Москва слезам не верит 1980"><span class="film-title">Москва слезам не верит</span><span class="film-meta">1980</span></li>
+<li class="film-entry" data-search="Москва слезам не верит 1980"><a class="film-title" href="?film=moscow#try" data-preview-film="moscow" data-question-id="m-c-01" aria-label="Угадать слово по фильму «Москва слезам не верит»">Москва слезам не верит</a><span class="film-meta">1980</span></li>
 <li class="film-entry" data-search="Мы из джаза 1983"><span class="film-title">Мы из джаза</span><span class="film-meta">1983</span></li>
 <li class="film-entry" data-search="Не горюй! 1969"><span class="film-title">Не горюй!</span><span class="film-meta">1969</span></li>
 <li class="film-entry" data-search="Не может быть! 1975"><span class="film-title">Не может быть!</span><span class="film-meta">1975</span></li>
@@ -204,7 +199,7 @@
 <li class="film-entry" data-search="Свой среди чужих, чужой среди своих 1974"><span class="film-title">Свой среди чужих, чужой среди своих</span><span class="film-meta">1974</span></li>
 <li class="film-entry" data-search="Серёжа 1960"><span class="film-title">Серёжа</span><span class="film-meta">1960</span></li>
 <li class="film-entry" data-search="Слёзы капали 1982"><span class="film-title">Слёзы капали</span><span class="film-meta">1982</span></li>
-<li class="film-entry" data-search="Служебный роман 1977"><span class="film-title">Служебный роман</span><span class="film-meta">1977</span></li>
+<li class="film-entry" data-search="Служебный роман 1977"><a class="film-title" href="assets/web/hero-office-romance-1200.webp" data-preview-film="office" aria-label="Посмотреть иллюстрацию к фильму «Служебный роман»">Служебный роман</a><span class="film-meta">1977</span></li>
 <li class="film-entry" data-search="Собачье сердце 1988"><span class="film-title">Собачье сердце</span><span class="film-meta">1988</span></li>
 <li class="film-entry" data-search="Совсем пропащий 1973"><span class="film-title">Совсем пропащий</span><span class="film-meta">1973</span></li>
 <li class="film-entry" data-search="Солярис 1972"><span class="film-title">Солярис</span><span class="film-meta">1972</span></li>
@@ -216,7 +211,7 @@
 <li class="film-entry" data-search="Частный детектив, или операция «Кооперация» 1989"><span class="film-title">Частный детектив, или операция «Кооперация»</span><span class="film-meta">1989</span></li>
 <li class="film-entry" data-search="Человек с бульвара Капуцинов 1987"><span class="film-title">Человек с бульвара Капуцинов</span><span class="film-meta">1987</span></li>
 <li class="film-entry" data-search="Экипаж 1979"><span class="film-title">Экипаж</span><span class="film-meta">1979</span></li>
-<li class="film-entry" data-search="Я шагаю по Москве 1963"><span class="film-title">Я шагаю по Москве</span><span class="film-meta">1963</span></li></ul><p id="film-empty" hidden>Такого названия в коллекции пока нет. Попробуйте другое слово.</p></div></details></div>
+<li class="film-entry" data-search="Я шагаю по Москве 1963"><span class="film-title">Я шагаю по Москве</span><span class="film-meta">1963</span></li></ul><p id="film-empty" hidden>Такого названия в коллекции пока нет. Попробуйте другое слово.</p></div></details>
     </section>
 
     <section class="shell section" id="screenshots" aria-labelledby="screens-title"><div class="screens-heading"><p class="eyebrow">Настоящие экраны игры</p><h2 id="screens-title">Вспомнили слово?<br>За ним — новая история.</h2><p class="section-lead">Русская игра в слова и киновикторина для тех, кто любит советское кино. Сыграйте короткий раунд, выберите режиссёра или начните со слова дня.</p></div><div class="promo-feature"><div class="promo-copy"><p class="eyebrow">СНАЧАЛА — ОДНА ЗНАКОМАЯ СЦЕНА</p><h3>Успеете вспомнить<br>до ответа?</h3><p>Посмотрите короткий ролик с киновопросом: иллюстрации оживают, а подсказка превращается в слово.</p><p class="promo-note">Нажмите ▶, чтобы посмотреть со звуком.<br>Здесь же — настоящий интерфейс игры.</p><a class="try-link" href="#try" data-start-challenge>Теперь ваша очередь — 3 вопроса ↗</a></div><div class="promo-player"><video id="promo-video" controls playsinline preload="none" poster="assets/web/hero-gentlemen-of-fortune-600.webp" aria-label="Короткое видео: вопрос по фильму «Джентльмены удачи» и настоящая игра"><source src="media/soviet-kino-dzhambul-clear-download-22s.mp4" type="video/mp4">Ваш браузер не поддерживает видео. <a href="media/soviet-kino-dzhambul-clear-download-22s.mp4">Открыть ролик</a>.</video><span class="promo-play-note" aria-hidden="true">▶ НАЖМИТЕ ДЛЯ ПРОСМОТРА</span></div></div>
@@ -228,7 +223,7 @@
 
     <section class="shell section faq-layout" id="faq" aria-labelledby="faq-title"><div><p class="eyebrow">Перед первым сеансом</p><h2 id="faq-title">Остались<br>вопросы?</h2><p class="section-lead">Самое важное об игре и скачивании.</p></div><div class="faq-list">
       <details><summary>Что это за игра?</summary><p>«Советское кино: Угадай слово» — бесплатная киновикторина по советским фильмам и игра в слова на русском. По подсказке нужно назвать один ответ: героя, актёра, фильм или место, либо продолжить цитату.</p></details>
-      <details><summary>Какие фильмы есть в приложении?</summary><p>В коллекции 64 фильма: комедии Гайдая, фильмы Рязанова, Данелии, Меньшова и другая классика. <a href="#films">Посмотрите полный список фильмов</a> — он есть на этой странице.</p></details>
+      <details><summary>Какие фильмы есть в приложении?</summary><p>В коллекции 64 фильма: комедии Гайдая, фильмы Рязанова, Данелии, Меньшова и другая классика. <a href="#film-catalog">Посмотрите полный список фильмов</a> — он есть на этой странице.</p></details>
       <details><summary>Нужно хорошо знать все фильмы?</summary><p>Начните с того, что помните. Подсказка помогает найти ответ, а цветные буквы показывают верные позиции и буквы, которые стоит переставить. В приложении есть тренировка.</p></details>
       <details><summary>Где скачать и как найти игру?</summary><p>На iPhone и iPad откройте App Store, на Android — Google Play. Введите «Советское кино: Угадай слово» и найдите наш значок с кинохлопушкой «КИ?О». Или воспользуйтесь <a href="#download">официальными кнопками магазинов</a>.</p></details>
       <details><summary>Игра бесплатная?</summary><p>Приложение скачивается бесплатно. В игровых раундах могут появляться баннеры. Для тренировки билеты не нужны.</p></details>

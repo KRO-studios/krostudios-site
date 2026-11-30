@@ -431,12 +431,12 @@
         beginRound(firstId, campaignActive && firstId === "c-p-04", { focus: true, placement: "hero", track: true });
       });
     }
-    for (const button of document.querySelectorAll("[data-question-id]")) {
-      if (!byId.has(button.dataset.questionId)) continue;
-      button.disabled = false;
-      button.addEventListener("click", (event) => {
+    for (const link of document.querySelectorAll("[data-question-id]")) {
+      if (!byId.has(link.dataset.questionId)) continue;
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        beginRound(button.dataset.questionId, false, { focus: true, placement: "film_card", track: true });
+        beginRound(link.dataset.questionId, false, { focus: true, placement: "film_card", track: true });
       });
     }
     if (!beginRound(roundPreference, roundCampaign)) return null;
@@ -459,8 +459,8 @@
     const video = document.getElementById("hero-motion");
     const toggle = document.getElementById("motion-toggle");
     const action = document.getElementById("hero-preview-action");
-    const buttons = [...document.querySelectorAll("[data-preview-film]")].filter((button) => Object.hasOwn(previews, button.dataset.previewFilm));
-    if (!image || !caption || !buttons.length) return;
+    const controls = [...document.querySelectorAll("[data-preview-film]")].filter((item) => Object.hasOwn(previews, item.dataset.previewFilm));
+    if (!image || !caption || !controls.length) return;
     const motionPreference = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     const connection = navigator.connection;
     const illustrations = ["diamond", "gentlemen", "kin-dza-dza", "irony", "office", "moscow"];
@@ -528,9 +528,11 @@
       caption.textContent = film.title;
       const position = illustrations.indexOf(slug);
       if (counter) counter.textContent = position < 0 ? "Все" : `${position + 1} / ${illustrations.length}`;
-      for (const button of buttons) {
-        button.disabled = false;
-        button.setAttribute("aria-pressed", String(button.dataset.previewFilm === slug));
+      for (const control of controls) {
+        if (control.tagName === "BUTTON") {
+          control.disabled = false;
+          control.setAttribute("aria-pressed", String(control.dataset.previewFilm === slug));
+        }
       }
       if (action) {
         action.dataset.activeFilm = slug;
@@ -541,11 +543,13 @@
       if (explicit) quiz?.selectPreview(slug);
       syncMotion();
     };
-    for (const button of buttons) {
-      button.addEventListener("click", () => {
-        render(button.dataset.previewFilm, true);
-        if (!button.hasAttribute("data-question-id") && button.closest(".film-featured")) {
-          showSection(document.querySelector(".hero-art") || image, caption);
+    for (const control of controls) {
+      control.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        render(control.dataset.previewFilm, true);
+        if (control.tagName === "A" && !control.hasAttribute("data-question-id")) {
+          event.preventDefault();
+          showSection(image.closest(".opening-gallery") || image, caption);
         }
       });
     }
@@ -701,13 +705,9 @@
     document.documentElement.classList.add("js");
     const selection = initialSelection();
     if (selection.film || selection.challenge) {
-      const archive = document.querySelector(".archive-reel");
-      const gallery = archive?.querySelector(".opening-gallery");
+      const gallery = document.querySelector("#films .opening-gallery");
       const sample = document.getElementById("frame-preview");
-      if (sample && gallery) {
-        sample.replaceWith(gallery);
-        archive.hidden = true;
-      }
+      if (sample && gallery) sample.replaceWith(gallery);
     }
     const quiz = setupQuiz(selection);
     const hero = setupHero(selection, quiz);
