@@ -11,6 +11,28 @@ SovietKino and Tanakh Quiz also link to their individual App Store listings.
 SovietKino, Tanakh Quiz and BlabFlip have separate promotional website links.
 The chooser includes both public studio profiles.
 
+### Website analytics
+
+All 16 content pages include `studio/site-analytics.js`. The three EchoDare
+redirects lead directly to the corresponding BlabFlip pages. Tracking is
+inactive until the public GA4 web stream ID for `https://krostudios.com` is
+configured in `measurementId` in that file and the change is deployed.
+In the stream settings, turn off Enhanced measurement. The site supplies its
+own events and strips query strings and fragments from the reported URLs.
+
+Visitors can allow or decline analytics, and can revisit their choice in
+**Analytics settings** at the end of each page. Google’s tag loads on the
+production domain after consent. Counts start with consenting visits after
+activation. The homepage is reported as `/`, including visits to
+`/index.html`. Changing the app, screenshot or language keeps the same view.
+
+In GA4, **Pages and screens** shows views by page path and **Landing page**
+shows where visits started. For the interactions report, register `app_name`,
+`selection_source`, `store` and `link_scope` as event-scoped custom dimensions.
+`app_select` records a click on an orbit or in the chooser. `store_click`
+identifies the app listing or KRO Studios publisher profile. Check the first
+consented visit in **Realtime** after connecting the property.
+
 `studio/assets/store-badges/` contains the official English, Hebrew and Russian
 store artwork. The header includes the KRO logo, language selector and email
 contact link. The SovietKino landing page uses the Russian badges for downloads.

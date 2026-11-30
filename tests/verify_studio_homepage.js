@@ -20,6 +20,7 @@ const expectedURLs = {
   feed: 'https://play.google.com/store/apps/details?id=com.krostudios.feedkirusha'
 };
 const expectedScripts = [
+  'studio/site-analytics.js',
   'studio/catalog.js', 'studio/bridge-catalog.js', 'studio/store-gallery.js', 'studio/home-catalog.js',
   'studio/home-i18n.js', 'studio/bridge-phone.js', 'studio/bridge-field.js',
   'studio/common.js', 'studio/site-access.js', 'studio/home-store.js', 'studio/solar-orbits.js'

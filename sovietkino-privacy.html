@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    content="default-src 'none'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com; base-uri 'none'; form-action 'none'"
   >
   <meta name="robots" content="index,follow">
   <meta
@@ -952,6 +952,7 @@
   <script>
     document.documentElement.classList.add("js");
   </script>
+  <script defer src="studio/site-analytics.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#policy-content">К содержанию / Skip to policy</a>
@@ -1318,10 +1319,11 @@
                 согласно настройкам устройства и применимым правилам.
               </p>
               <p>
-                Эта веб-страница сама не устанавливает cookies, не сохраняет
-                языковой выбор в cookies или веб-хранилище и не содержит
-                аналитики, рекламных тегов или сторонних шрифтов. Выбранный
-                язык отражается только во фрагменте адреса после символа #.
+                Если вы разрешите аналитику сайта, KRO Studios будет использовать
+                Google Analytics и файлы cookie, чтобы узнать, какие страницы
+                посещают читатели. Ваш выбор сохраняется в браузере. Его можно
+                изменить в настройках аналитики внизу страницы. Выбранный язык
+                отражается во фрагменте адреса после символа #.
               </p>
             </section>
 
@@ -1801,10 +1803,11 @@
                 advertising ID subject to device settings and applicable rules.
               </p>
               <p>
-                This webpage itself sets no cookies, stores no language
-                preference in cookies or web storage, and contains no
-                analytics, advertising tags, or third-party fonts. The selected
-                language is reflected only in the URL fragment after #.
+                If you allow website analytics, KRO Studios uses Google
+                Analytics and first-party cookies to measure visits to pages
+                like this one. Your browser remembers your choice. You can
+                change it in Analytics settings at the bottom of the page.
+                The URL fragment after # reflects your language selection.
               </p>
             </section>
 
