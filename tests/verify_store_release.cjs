@@ -18,7 +18,7 @@ const apps = {
   'half-life': {google: 'com.halflife.halflifequizvalvetrivia'},
   dune: {google: 'com.dunetanks.dunetanks'},
   rap: {google: 'com.hiphoprap.guessrapperhiphop'},
-  beer: {google: 'com.beer.beergameguessthebeer'},
+  beer: {site: '/beer-quiz/'},
   feed: {google: 'com.krostudios.feedkirusha'}
 };
 
@@ -77,8 +77,10 @@ async function checkDock(page, key, language) {
   const play = dock.locator('.store-play');
   const apple = dock.locator('.store-ios');
   const site = dock.locator('.store-web');
-  await checkDestination(play, 'google', app.google);
-  const h = await checkBadge(play, 'play-' + language + '.webp');
+  assert.equal(await play.isVisible(), !!app.google);
+  if (app.google) await checkDestination(play, 'google', app.google);
+  else assert.equal(await play.getAttribute('href'), null);
+  const h = app.google ? await checkBadge(play, 'play-' + language + '.webp') : null;
   assert.equal(await apple.isVisible(), !!app.apple);
   if (app.apple) {
     await checkDestination(apple, 'apple', app.apple);
@@ -122,6 +124,11 @@ async function checkStudio(page, width) {
     await page.waitForFunction(key => window.KROPrototype.getState().key === key, key);
     assert.equal(await picker.isVisible(), false);
     await checkDock(page, key, 'en');
+    if (key === 'beer') {
+      const orbit = page.locator('a.orbit-site-link[data-destination="beer"]');
+      assert.equal(await orbit.getAttribute('href'), 'https://krostudios.com/beer-quiz/');
+      assert.match(await orbit.innerText(), /Website/);
+    }
   }
   await choose.click();
   await picker.locator('.pick-option[data-app="tanakh"]').click();

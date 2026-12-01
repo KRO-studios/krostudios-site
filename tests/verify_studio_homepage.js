@@ -16,7 +16,7 @@ const expectedURLs = {
   'half-life': 'https://play.google.com/store/apps/details?id=com.halflife.halflifequizvalvetrivia',
   dune: 'https://play.google.com/store/apps/details?id=com.dunetanks.dunetanks',
   rap: 'https://play.google.com/store/apps/details?id=com.hiphoprap.guessrapperhiphop',
-  beer: 'https://play.google.com/store/apps/details?id=com.beer.beergameguessthebeer',
+  beer: 'https://krostudios.com/beer-quiz/',
   feed: 'https://play.google.com/store/apps/details?id=com.krostudios.feedkirusha'
 };
 const expectedScripts = [
@@ -224,7 +224,11 @@ assert.equal(catalog.apps.echo.status, 'Android · 18+', 'BlabFlip must advertis
 assert.equal(catalog.apps.echo.websiteUrl, 'https://krostudios.com/blabflip.html', 'BlabFlip keeps its canonical website metadata');
 assert.equal(catalog.apps.kino.status, 'Android + iOS', 'SovietKino platform status must remain truthful');
 assert.equal(catalog.apps.tanakh.status, 'Android + iOS', 'Tanakh Quiz platform status must remain truthful');
-for (const key of expectedOrder.slice(3)) assert.equal(catalog.apps[key].status, 'Android', 'Other app platform status must remain truthful: ' + key);
+assert.equal(catalog.apps.beer.status, '18+');
+assert.equal(catalog.apps.beer.websiteUrl, expectedURLs.beer);
+assert.equal(catalog.apps.beer.googlePlayUrl, null);
+assert.equal(catalog.apps.beer.appStoreUrl, null);
+for (const key of ['half-life','dune','rap','feed']) assert.equal(catalog.apps[key].status, 'Android', 'Other app platform status must remain truthful: ' + key);
 assert.deepEqual(Array.from(catalog.featuredOrder), ['kino', 'echo', 'tanakh'], 'Owned website catalog must remain the three verified app sites');
 
 const noScript = Array.from(source.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/gi), match => match[1])
@@ -240,7 +244,7 @@ const fallbackURLs = fallbackAnchors.map(tag => {
 });
 assert.equal(new Set(fallbackURLs).size, 8, 'No-JavaScript destinations must not be duplicated');
 assert.deepEqual(fallbackURLs.slice().sort(), Object.values(expectedURLs).sort(), 'No-JavaScript app links must use the eight verified destinations');
-for (const href of ['/sovietkino/', expectedURLs.echo, '/tanakh-quiz/']) {
+for (const href of ['/sovietkino/', expectedURLs.echo, '/tanakh-quiz/', '/beer-quiz/']) {
   assert(tags('a').some(tag => attribute(tag, 'href') === href), 'App pages must remain discoverable in raw homepage HTML: ' + href);
 }
 

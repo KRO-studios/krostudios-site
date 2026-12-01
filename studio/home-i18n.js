@@ -5,7 +5,7 @@
   const stage = document.querySelector('.prototype');
   if (!catalog || !stage) return;
   const languages = new Set(['en', 'he', 'ru']);
-  const websiteKeys = new Set(['kino', 'tanakh']);
+  const websiteKeys = new Set(['kino', 'tanakh', 'beer']);
   const storageKey = 'kro-studio-language';
   const copy = Object.freeze({
     en: {

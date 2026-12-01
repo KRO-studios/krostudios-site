@@ -42,9 +42,9 @@
       shots:['assets/rap-1.webp','assets/rap-2.webp']
     },
     beer: {
-      title:'Guess The Beer', category:'Beer logo quiz', status:'Android',
+      title:'Beer Arcade', category:'Beer label quiz', status:'18+',
       short:'Labels, brands and a different kind of quiz night.',
-      url:'https://play.google.com/store/apps/details?id=com.beer.beergameguessthebeer',
+      url:'https://krostudios.com/beer-quiz/',
       icon:'assets/beer-icon.webp', color:'#e0bd76', form:'beer',
       shots:['assets/beer-1.webp','assets/beer-2.webp']
     },

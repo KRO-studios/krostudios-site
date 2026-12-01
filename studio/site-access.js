@@ -8,7 +8,8 @@
   const sites=Object.freeze({
     kino:assetBase+'assets/site-preview-kino.png',
     echo:assetBase+'assets/site-preview-blabflip.png',
-    tanakh:assetBase+'assets/site-preview-tanakh.png'
+    tanakh:assetBase+'assets/site-preview-tanakh.png',
+    beer:'/beer-quiz/media/beer-host.webp'
   });
   const {apps,order}=catalog;
   function destination(key){

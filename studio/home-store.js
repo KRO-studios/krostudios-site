@@ -87,7 +87,8 @@
     get('.current-name').lang = key === 'feed' ? 'ru' : 'en';
     get('.current-kind').textContent = t.kinds[key] || app.category;
     get('.caption-icon img').src = app.icon;
-    dock.setAttribute('aria-label',t.download + ' · ' + app.title);
+    const dockAction = app.appStoreUrl || app.googlePlayUrl ? t.download : t.site;
+    dock.setAttribute('aria-label',dockAction + ' · ' + app.title);
     const siteLabel = key === 'kino' ? t.kinoDemo : t.site;
     const siteUrl = key === 'kino' ? app.websiteUrl + '#try' : app.websiteUrl;
     bind(website,siteUrl,app.title + ' · ' + siteLabel);
