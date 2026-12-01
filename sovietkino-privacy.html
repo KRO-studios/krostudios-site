@@ -1001,11 +1001,11 @@
           <p class="hero__app-name" lang="ru">Советское кино: Угадай слово</p>
           <p class="document-meta">
             <span data-language-copy="ru">Android · iOS</span>
-            <span data-language-copy="ru">Версия 1.2</span>
-            <span data-language-copy="ru">Обновлено <time datetime="2026-09-06">6 сентября 2026</time></span>
+            <span data-language-copy="ru">Версия 1.3</span>
+            <span data-language-copy="ru">Обновлено <time datetime="2026-12-01">1 декабря 2026</time></span>
             <span data-language-copy="en" hidden>Android · iOS</span>
-            <span data-language-copy="en" hidden>Version 1.2</span>
-            <span data-language-copy="en" hidden>Updated <time datetime="2026-09-06">September 6, 2026</time></span>
+            <span data-language-copy="en" hidden>Version 1.3</span>
+            <span data-language-copy="en" hidden>Updated <time datetime="2026-12-01">December 1, 2026</time></span>
           </p>
         </div>
 
@@ -1073,7 +1073,7 @@
                 мобильной игре <strong>«Советское кино: Угадай слово»</strong>
                 для Android и iOS с идентификатором
                 <code>com.krostudios.sovietkino</code>. Она относится к самой
-                игре, её онлайн-рейтингу, рекламе и обращениям в поддержку.
+                игре, её онлайн-рейтингу, рекламе, покупкам и обращениям в поддержку.
               </p>
               <p>
                 KRO Studios является разработчиком, ответственным за игру и
@@ -1133,6 +1133,25 @@
                 резервную копию устройства в соответствии с настройками вашей
                 учётной записи Apple или Google. Такие резервные копии
                 контролируются поставщиком платформы, а не KRO Studios.
+              </p>
+
+              <h3>Покупки в игре</h3>
+              <p>
+                Начиная с версии 1.1 в игре предусмотрены три разовые покупки:
+                «Без баннеров», «Портовые истории» и «Афиши комедий».
+                Покупка оформляется в App Store или Google Play. Данные карты вы
+                вводите в магазине. Игра получает от магазина сведения о товаре
+                и покупке, чтобы открыть его или восстановить доступ.
+              </p>
+              <p>
+                На Android игра проверяет подпись данных покупки на устройстве
+                и подтверждает покупку в Google Play с помощью токена покупки.
+                На iOS игра использует операции, проверенные StoreKit, и сохраняет
+                номер и дату подтверждённой покупки на устройстве. На обеих
+                платформах игра запоминает, какие покупки подтверждены, чтобы
+                ими можно было пользоваться без связи. При следующей успешной
+                проверке магазин может сообщить об изменениях, в том числе о
+                возврате средств. Данные покупок не передаются в Firebase-рейтинг.
               </p>
 
               <h3>Анонимная авторизация Firebase</h3>
@@ -1195,7 +1214,7 @@
 
               <div class="notice">
                 <strong>Чего сейчас нет:</strong> игра не содержит отдельные
-                Firebase Analytics или Crashlytics, не обрабатывает платежи,
+                Firebase Analytics или Crashlytics,
                 не отправляет push-уведомления и не запрашивает точную
                 геолокацию, контакты, камеру, микрофон или медиатеку.
               </div>
@@ -1216,7 +1235,7 @@
                 <li>Чтобы предотвратить повторное начисление очков и защищать целостность рейтинга.</li>
                 <li>Чтобы принимать и выполнять запросы на удаление и показывать подтверждение завершения.</li>
                 <li>Чтобы показать выбранный псевдоним и значок другим участникам рейтинга.</li>
-                <li>Чтобы показывать рекламные баннеры и финансировать игру.</li>
+                <li>Чтобы показывать баннеры и добровольные рекламные ролики, начислять награды за просмотр и предоставлять доступ к покупкам.</li>
                 <li>Чтобы поддерживать безопасность, диагностировать ошибки и отвечать на обращения.</li>
                 <li>Чтобы выполнить требования закона, платформ и рекламных правил.</li>
               </ul>
@@ -1256,8 +1275,8 @@
                 </li>
                 <li>
                   <strong>Apple и Google</strong> — распространение приложения,
-                  системные службы, резервное копирование и безопасность
-                  платформы в соответствии с настройками устройства.
+                  обработка покупок и возвратов, восстановление покупок,
+                  системные службы, резервное копирование и безопасность платформы в соответствии с настройками устройства.
                 </li>
                 <li>
                   <strong>Выбранный сервис отправки</strong> — только когда вы
@@ -1295,6 +1314,16 @@
               </div>
 
               <p>
+                На экране вопроса может появляться баннер AdMob. В версии 1.1
+                игрок также может сам запустить рекламный ролик в «Кинокассе».
+                Когда AdMob подтверждает награду, игра начисляет 30 жетонов и
+                сохраняет дату начисления на устройстве. Награду можно получить
+                один раз за местный календарный день. Покупка «Без баннеров»
+                отключает баннеры во время игры. Просмотр ролика остаётся
+                добровольным и после покупки.
+              </p>
+
+              <p>
                 В странах ЕЭЗ, Великобритании и Швейцарии при необходимости
                 показывается форма Google User Messaging Platform (UMP). В ней
                 можно согласиться, отказаться или подробно настроить цели и
@@ -1304,8 +1333,8 @@
               </p>
               <p>
                 Когда Google требует постоянную точку доступа, изменить выбор
-                можно в игре: <strong>Кинопаспорт → Настройки → Параметры
-                конфиденциальности</strong>. Отзыв согласия не влияет на
+                можно в профиле игры. В версии 1.1 откройте <strong>Аккаунт и
+                конфиденциальность → Параметры конфиденциальности</strong>. Отзыв согласия не влияет на
                 законность обработки, выполненной до отзыва.
               </p>
               <p>
@@ -1440,6 +1469,16 @@
                 для хранения прекращается.
               </p>
               <p>
+                Удаление анонимной учётной записи игры сохраняет ваши покупки.
+                Историей заказов и возвратами управляет магазин. После
+                переустановки игры можно восстановить доступ через тот же магазин
+                с учётной записью, с которой была сделана покупка.
+                Подробнее об обработке данных магазином — в документах
+                <a href="https://www.apple.com/legal/privacy/data/en/app-store/">App Store</a> и
+                <a href="https://policies.google.com/privacy?hl=ru">Google</a>.
+              </p>
+
+              <p>
                 Удаление учётной записи не изменяет рекламное согласие и не
                 сбрасывает системные рекламные идентификаторы. Управление
                 рекламным согласием выполняется отдельно через параметры
@@ -1559,7 +1598,7 @@
                 <strong lang="ru">“Советское кино: Угадай слово”</strong> (“Soviet Cinema:
                 Guess the Word”) mobile game for Android and iOS, whose identifier is
                 <code>com.krostudios.sovietkino</code>. It covers the game,
-                online leaderboard, advertising, and support communications.
+                online leaderboard, advertising, in-app purchases, and support communications.
               </p>
               <p>
                 KRO Studios is the developer responsible for the game and this
@@ -1619,6 +1658,25 @@
                 backup according to your Apple or Google account settings.
                 Those backups are controlled by the platform provider, not KRO
                 Studios.
+              </p>
+
+              <h3>In-app purchases</h3>
+              <p>
+                Starting with version 1.1, the game supports three one-time
+                purchases: banner removal, Port Stories, and Comedy Posters.
+                You check out and enter payment details with the App Store or
+                Google Play. The game receives product and purchase information
+                from the store to unlock an item or restore access.
+              </p>
+              <p>
+                On Android, the game verifies signed purchase information on
+                the device and uses a purchase token to acknowledge the purchase
+                with Google Play. On iOS, the game uses transactions verified by
+                StoreKit and saves the verified purchase ID and date on the device.
+                On both platforms, the game remembers which purchases were
+                verified so they remain available offline. The next successful
+                store check can update access, including after a refund.
+                Purchase information is kept out of the Firebase leaderboard.
               </p>
 
               <h3>Firebase anonymous authentication</h3>
@@ -1681,8 +1739,7 @@
 
               <div class="notice">
                 <strong>Not currently present:</strong> the game has no separate
-                Firebase Analytics or Crashlytics integration, does not process
-                payments, sends no push notifications, and requests no precise
+                Firebase Analytics or Crashlytics integration, sends no push notifications, and requests no precise
                 location, contacts, camera, microphone, or media-library access.
               </div>
             </section>
@@ -1702,7 +1759,7 @@
                 <li>To prevent duplicate score grants and protect leaderboard integrity.</li>
                 <li>To accept and complete deletion requests and display confirmation of completion.</li>
                 <li>To display the selected nickname and badge to other leaderboard participants.</li>
-                <li>To show banner advertising and fund the game.</li>
+                <li>To show banners and optional video ads, credit rewards for viewing, and provide access to purchases.</li>
                 <li>To maintain security, diagnose failures, and answer support requests.</li>
                 <li>To meet legal, platform, and advertising-policy requirements.</li>
               </ul>
@@ -1741,8 +1798,8 @@
                   “Manage options” in the consent form.
                 </li>
                 <li>
-                  <strong>Apple and Google</strong> — app distribution, system
-                  services, backups, and platform security according to your
+                  <strong>Apple and Google</strong> — app distribution, purchase and refund
+                  processing, purchase restoration, system services, backups, and platform security according to your
                   device settings.
                 </li>
                 <li>
@@ -1780,6 +1837,15 @@
               </div>
 
               <p>
+                An AdMob banner may appear on the question screen. In version
+                1.1, you can also choose to watch a video ad in the shop
+                (Кинокасса). When AdMob confirms the reward, the game credits
+                30 tokens and saves the award date on the device. You can earn
+                this reward once per local calendar day. Buying banner removal
+                turns off gameplay banners. The shop video remains optional.
+              </p>
+
+              <p>
                 Where required in the EEA, United Kingdom, and Switzerland, the
                 game displays a Google User Messaging Platform (UMP) form. You
                 can consent, decline, or manage purposes and advertising
@@ -1789,8 +1855,8 @@
               </p>
               <p>
                 When Google requires a persistent entry point, you can change
-                your choice in the game under <strong>Kinopassport → Settings →
-                Privacy options</strong>. Withdrawing consent does not affect
+                your choice in the game’s Profile. In version 1.1, open
+                <strong>Account and Privacy → Privacy options</strong>. Withdrawing consent does not affect
                 processing that was lawful before withdrawal.
               </p>
               <p>
@@ -1931,6 +1997,16 @@
                 or a legal obligation. It is not used to restore a deleted
                 leaderboard and is removed when the retention ground ends.
               </p>
+              <p>
+                Deleting the anonymous game account preserves your purchases.
+                The store manages its order history and refunds. After
+                reinstalling, you can restore access through the same store
+                using the account that made the purchase. Read more about how
+                the stores handle this data in the privacy information from
+                <a href="https://www.apple.com/legal/privacy/data/en/app-store/">Apple</a> and
+                <a href="https://policies.google.com/privacy">Google</a>.
+              </p>
+
               <p>
                 Account deletion does not change advertising consent or reset
                 system advertising identifiers. Advertising consent remains a

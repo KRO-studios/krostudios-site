@@ -95,9 +95,15 @@ def main() -> None:
 
     require(
         privacy,
-        "Версия 1.2",
-        "Version 1.2",
-        'datetime="2026-09-06"',
+        "Версия 1.3",
+        "Version 1.3",
+        'datetime="2026-12-01"',
+        "Покупки в игре",
+        "In-app purchases",
+        "токена покупки",
+        "purchase token",
+        "30 жетонов",
+        "30 tokens",
         "Запрос на удаление и квитанция",
         "Deletion request and receipt",
     )
