@@ -11,6 +11,36 @@
   const tip = get('.gesture-tip'), website = get('.store-web'), apple = get('.store-ios'), play = get('.store-play');
   const publisherApple = get('.publisher-ios'), publisherPlay = get('.publisher-play');
   const options = new Map();
+  const coverLayer = get('.app-covers');
+  let selectedCover = null;
+
+  function showCover(key) {
+    if (!coverLayer) return;
+    const app = Object.hasOwn(catalog.apps,key) ? catalog.apps[key] : null;
+    selectedCover = app?.coverUrl ? key : null;
+    let existing = false;
+    for (const image of coverLayer.children) {
+      const current = image.dataset.app === selectedCover;
+      image.classList.toggle('is-visible',current && image.complete && image.naturalWidth > 0);
+      if (current) existing = true;
+    }
+    if (!selectedCover || existing) return;
+    const image = new Image();
+    image.className = 'app-cover';
+    image.dataset.app = key;
+    image.alt = '';
+    image.decoding = 'async';
+    image.draggable = false;
+    image.onload = () => image.classList.toggle('is-visible',selectedCover === key);
+    image.onerror = () => image.remove();
+    coverLayer.append(image);
+    image.src = app.coverUrl;
+  }
+  const restoreCover = () => showCover(new URLSearchParams(location.search).get('app'));
+  stage.addEventListener('kro:appchoice',event => showCover(event.detail.key));
+  window.addEventListener('popstate',restoreCover);
+  restoreCover();
+
   const words = {
     en: {
       choose: 'Choose an app', close: 'Close', language: 'Language', code: 'ENG', hint: 'Drag to turn · Tap for next screen',

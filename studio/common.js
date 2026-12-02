@@ -77,9 +77,17 @@
   }
   function previewFrom(next,origin){
     if(!order.includes(next))return;
-    if(!stage.dataset.defaultApp||!field?.approach||!origin){select(next);return;}
+    // The default app and screenshot advances fire appchange. Only a choice
+    // from the orbit or picker should reveal the app's cover.
+    const announceChoice = () => stage.dispatchEvent(new CustomEvent('kro:appchoice',{detail:{key:next}}));
+    const selectChoice = () => {
+      select(next);
+      announceChoice();
+    };
+    if(!stage.dataset.defaultApp||!field?.approach||!origin){selectChoice();return;}
     if(next===key){
       if(stage.dataset.pendingApp)select(key,shot,false,false);
+      announceChoice();
       return;
     }
     stage.dataset.pendingApp=next;
@@ -88,7 +96,7 @@
     // Start fetching the first visible image while the signal travels to the phone.
     upcomingScreen.src=device.dataset.rendererState==='webgl'?apps[next].shots[0]:apps[next].fallbacks[0];
     stage.dispatchEvent(new CustomEvent('kro:previewrequest',{bubbles:true,detail:{key:next,origin}}));
-    field.approach(origin,()=>select(next));
+    field.approach(origin,selectChoice);
   }
   function releaseOrbitContact(){
     contactButton?.removeAttribute('data-contact');

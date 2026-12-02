@@ -37,6 +37,33 @@
   display: block; height: var(--bridge-scene-height); min-height: 0; padding: 0;
   background: radial-gradient(ellipse at 48% 57%, #21171d 0%, #100e15 36%, #0a090f 75%);
 }
+.app-covers {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.app-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  opacity: 0;
+  mask-image: linear-gradient(110deg, #0006, #000d 42%, #000 75%);
+  transition: opacity 520ms ease-in-out;
+}
+.app-cover.is-visible { opacity: .52; }
+/* The Tanakh promotional poster includes type and a phone of its own. */
+.app-cover[data-app="tanakh"] { filter: blur(3px); }
+.app-cover[data-app="tanakh"].is-visible { opacity: .34; }
+html[dir="rtl"] .app-cover { mask-image: linear-gradient(250deg, #0006, #000d 42%, #000 75%); }
+#studio-home[data-motion="paused"] .app-cover { transition: none; }
+@media (max-width: 700px) {
+  #studio-home .app-cover { mask-image: linear-gradient(to bottom, #0006, #000 47%, #000b); }
+}
 #studio-home .hero-copy {
   position: absolute; inset: auto; inset-block-start: clamp(22px, 3.5vh, 42px); inset-inline-start: 3%;
   width: max-content; max-width: 42%; margin: 0; text-align: start; z-index: 6;
