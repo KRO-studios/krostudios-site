@@ -11,7 +11,8 @@ const evidence = process.env.KRO_REPORT_DIR;
 const kinoArtwork = /\/studio\/assets\/kino-covers\/[a-z]+\.webp$/;
 const tanakhArtwork = /\/studio\/assets\/tanakh-covers\/(01-david|02-daniel|03-sea|04-lamp|05-tiles)\.webp$/;
 const beerArtwork = /\/studio\/assets\/beer-covers\/(01-taproom-friends|02-seaside-lager|03-patio-toast|04-the-window-seat|05-after-hours)\.webp$/;
-const artwork = {kino: kinoArtwork, tanakh: tanakhArtwork, beer: beerArtwork};
+const blabflipArtwork = /\/studio\/assets\/blabflip-covers\/(01-poker-face|02-echo-chamber|03-ice-disco|04-game-night|05-midnight-snack)\.webp$/;
+const artwork = {kino: kinoArtwork, tanakh: tanakhArtwork, beer: beerArtwork, echo: blabflipArtwork};
 
 async function open(page, search = '') {
   await page.goto(origin + '/' + search, {waitUntil: 'networkidle'});
@@ -43,8 +44,8 @@ async function cover(page, key) {
     if (!image.complete || image.naturalWidth < 800 || image.naturalWidth <= image.naturalHeight) {
       throw new Error('Selection needs a decoded, landscape cover');
     }
-    if (image.dataset.app === 'beer' && (image.naturalWidth !== 1920 || image.naturalHeight !== 1080)) {
-      throw new Error('Beer Arcade covers must be 1920 × 1080');
+    if (['beer', 'echo'].includes(image.dataset.app) && (image.naturalWidth !== 1920 || image.naturalHeight !== 1080)) {
+      throw new Error(image.dataset.app + ' covers must be 1920 × 1080');
     }
     return image.currentSrc;
   });
@@ -142,8 +143,10 @@ async function checkLayout(browser, width) {
     await capture(page, 'tanakh', width);
     const tanakhCycle = await checkCycle(page, 'tanakh', tanakh);
     await choose(page, 'echo');
-    const echo = await cover(page, 'echo');
+    const echo = await nextCover(page, 'echo', '');
+    assert.equal([...requests].filter(url => blabflipArtwork.test(url)).length, 1, 'Load only the selected BlabFlip image');
     await capture(page, 'blabflip', width);
+    const echoCycle = await checkCycle(page, 'echo', echo);
     assert.equal(new Set([kino, beer, tanakh, echo]).size, 4);
     for (const url of [kino, beer, tanakh, echo]) {
       assert.ok(requests.has(url), 'Selected cover is fetched');
@@ -154,11 +157,14 @@ async function checkLayout(browser, width) {
       await cover(page, null);
     }
     // The next shuffle can start on any cover except the last one shown.
-    await choose(page, 'beer');
-    const first = await nextCover(page, 'beer', beerCycle.at(-1));
-    await open(page, '?app=beer&lang=en');
-    const second = await nextCover(page, 'beer', first);
-    await checkCycle(page, 'beer', first, second);
+    for (const [key, cycle] of [['beer', beerCycle], ['echo', echoCycle]]) {
+      assert.equal(await page.evaluate(k => window.KROCatalog.apps[k].shuffleCovers, key), true);
+      await choose(page, key);
+      const first = await nextCover(page, key, cycle.at(-1));
+      await open(page, '?app=' + key + '&lang=en');
+      const second = await nextCover(page, key, first);
+      await checkCycle(page, key, first, second);
+    }
     for (const [key, cycle] of [['kino', kinoCycle], ['tanakh', tanakhCycle]]) {
       await choose(page, key);
       assert.equal(await cover(page, key), cycle[0], key + ' restarts after five images');
@@ -229,7 +235,7 @@ async function checkInterrupted(browser, switchApp) {
     await checkLayout(browser, 390);
     await checkInterrupted(browser, true);
     await checkInterrupted(browser, false);
-    console.log('Verified all three five-cover cycles, repeat selections, deep links, gestures, disabled storage and interrupted loads.');
+    console.log('Verified all four five-cover cycles, repeat selections, deep links, gestures, disabled storage and interrupted loads.');
   } finally {
     await browser.close();
   }
