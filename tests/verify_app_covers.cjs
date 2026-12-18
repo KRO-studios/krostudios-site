@@ -10,6 +10,8 @@ const origin = new URL(process.env.SITE_URL || 'http://127.0.0.1:8000').origin;
 const evidence = process.env.KRO_REPORT_DIR;
 const kinoArtwork = /\/studio\/assets\/kino-covers\/[a-z]+\.webp$/;
 const tanakhArtwork = /\/studio\/assets\/tanakh-covers\/(01-david|02-daniel|03-sea|04-lamp|05-tiles)\.webp$/;
+const beerArtwork = /\/studio\/assets\/beer-covers\/(01-taproom-friends|02-seaside-lager|03-patio-toast|04-the-window-seat|05-after-hours)\.webp$/;
+const artwork = {kino: kinoArtwork, tanakh: tanakhArtwork, beer: beerArtwork};
 
 async function open(page, search = '') {
   await page.goto(origin + '/' + search, {waitUntil: 'networkidle'});
@@ -41,6 +43,9 @@ async function cover(page, key) {
     if (!image.complete || image.naturalWidth < 800 || image.naturalWidth <= image.naturalHeight) {
       throw new Error('Selection needs a decoded, landscape cover');
     }
+    if (image.dataset.app === 'beer' && (image.naturalWidth !== 1920 || image.naturalHeight !== 1080)) {
+      throw new Error('Beer Arcade covers must be 1920 × 1080');
+    }
     return image.currentSrc;
   });
 }
@@ -51,13 +56,12 @@ async function nextCover(page, key, previous) {
     return current && current.currentSrc !== previous;
   }, {key, previous});
   const url = await cover(page, key);
-  assert.match(url, key === 'tanakh' ? tanakhArtwork : kinoArtwork);
+  assert.match(url, artwork[key]);
   return url;
 }
 
-async function checkCycle(page, key, firstCover) {
-  const cycle = [firstCover];
-  for (let i = 1; i < 5; i++) {
+async function checkCycle(page, key, ...cycle) {
+  for (let i = cycle.length; i < 5; i++) {
     if (i % 2) await orbit(page, key);
     else await choose(page, key);
     cycle.push(await nextCover(page, key, cycle.at(-1)));
@@ -95,7 +99,7 @@ async function checkLayout(browser, width) {
     await page.waitForFunction(() => window.KROPrototype.getState().shot === 1);
     await cover(page, null);
     const initialRequests = new Set(requests);
-    assert.ok(![...requests].some(url => kinoArtwork.test(url) || tanakhArtwork.test(url)), 'Wait for a choice before downloading any cover');
+    assert.ok(![...requests].some(url => Object.values(artwork).some(pattern => pattern.test(url))), 'Wait for a choice before downloading any cover');
 
     if (mobile) await choose(page, 'kino');
     else await orbit(page, 'kino');
@@ -127,8 +131,10 @@ async function checkLayout(browser, width) {
     assert.equal(await cover(page, 'kino'), kino);
     const kinoCycle = await checkCycle(page, 'kino', kino);
     await choose(page, 'beer');
-    const beer = await cover(page, 'beer');
+    const beer = await nextCover(page, 'beer', '');
+    assert.equal([...requests].filter(url => beerArtwork.test(url)).length, 1, 'Load only the selected Beer Arcade image');
     await capture(page, 'beer', width);
+    const beerCycle = await checkCycle(page, 'beer', beer);
     assert.notEqual(kino, beer);
     await choose(page, 'tanakh');
     const tanakh = await nextCover(page, 'tanakh', '');
@@ -147,6 +153,12 @@ async function checkLayout(browser, width) {
       await choose(page, noCover);
       await cover(page, null);
     }
+    // The next shuffle can start on any cover except the last one shown.
+    await choose(page, 'beer');
+    const first = await nextCover(page, 'beer', beerCycle.at(-1));
+    await open(page, '?app=beer&lang=en');
+    const second = await nextCover(page, 'beer', first);
+    await checkCycle(page, 'beer', first, second);
     for (const [key, cycle] of [['kino', kinoCycle], ['tanakh', tanakhCycle]]) {
       await choose(page, key);
       assert.equal(await cover(page, key), cycle[0], key + ' restarts after five images');
@@ -193,13 +205,16 @@ async function checkInterrupted(browser, switchApp) {
     await choose(page, 'kino');
     const missing = (await failed).url();
     assert.notEqual(await cover(page, 'kino'), missing, 'Skip one unavailable image');
+    await choose(page, 'beer');
+    await nextCover(page, 'beer', beer);
     await page.route(kinoArtwork, route => route.abort('failed'));
     await open(page);
     await choose(page, 'kino');
     await page.waitForLoadState('networkidle');
     await cover(page, null);
     await choose(page, 'beer');
-    assert.equal(await cover(page, 'beer'), beer);
+    // Without storage a new document starts a fresh shuffle.
+    await nextCover(page, 'beer', '');
   } finally {
     await page.close();
   }
@@ -214,7 +229,7 @@ async function checkInterrupted(browser, switchApp) {
     await checkLayout(browser, 390);
     await checkInterrupted(browser, true);
     await checkInterrupted(browser, false);
-    console.log('Verified both five-cover cycles, repeat selections, deep links, gestures, disabled storage and interrupted loads.');
+    console.log('Verified all three five-cover cycles, repeat selections, deep links, gestures, disabled storage and interrupted loads.');
   } finally {
     await browser.close();
   }

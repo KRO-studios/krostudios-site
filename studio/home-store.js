@@ -13,10 +13,30 @@
   const options = new Map();
   const coverLayer = get('.app-covers');
   const nextCover = new Map();
+  const coverHistory = new Map();
   let selectedCover = null;
+
+  function shuffledCover(key, urls) {
+    const storageKey = 'kro-studio-cover-history-' + key;
+    if (!coverHistory.has(key)) {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Storage is optional. */ }
+      coverHistory.set(key, Array.isArray(saved) ? saved.filter(url => urls.includes(url)) : []);
+    }
+    const seen = coverHistory.get(key);
+    const previous = seen.at(-1);
+    // Start a new round only after every cover has appeared. Keep the last one out of its first draw.
+    if (seen.length >= urls.length) seen.length = 0;
+    const choices = urls.filter(url => url !== previous && !seen.includes(url));
+    const url = choices[Math.floor(Math.random() * choices.length)];
+    seen.push(url);
+    try { localStorage.setItem(storageKey, JSON.stringify(seen)); } catch { /* Continue in this tab. */ }
+    return url;
+  }
 
   function coverForChoice(key, urls) {
     if (urls.length < 2) return urls[0];
+    if (catalog.apps[key].shuffleCovers) return shuffledCover(key, urls);
     const storageKey = 'kro-studio-next-cover-' + key;
     if (!nextCover.has(key)) {
       let saved;

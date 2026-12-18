@@ -10,7 +10,7 @@
     kino:['chess','harbor','pluk','office','badges'].map(name=>prefix+'assets/kino-covers/'+name+'.webp'),
     echo:['concepts/assets/blabflip-art.jpg'],
     tanakh:['01-david','02-daniel','03-sea','04-lamp','05-tiles'].map(name=>prefix+'assets/tanakh-covers/'+name+'.webp'),
-    beer:[prefix+'assets/beer-arcade-cover.webp']
+    beer:['01-taproom-friends','02-seaside-lager','03-patio-toast','04-the-window-seat','05-after-hours'].map(name=>prefix+'assets/beer-covers/'+name+'.webp')
   };
   for(const key of source.order){
     const app=source.apps[key];
@@ -22,6 +22,7 @@
       icon:prefix+app.icon,
       coverUrl:covers[key]?.[0]||null,
       coverUrls:Object.freeze(covers[key]||[]),
+      shuffleCovers:key==='beer',
       appStoreUrl:appleIds[key]?'https://apps.apple.com/app/id'+appleIds[key]:null,
       googlePlayUrl:playPackages[key]?'https://play.google.com/store/apps/details?id='+playPackages[key]:(playListing?app.url:null),
       websiteUrl:app.websiteUrl||(playListing?null:app.url),
