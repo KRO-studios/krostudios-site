@@ -9,6 +9,7 @@ const {chromium} = require(process.env.KRO_PLAYWRIGHT || (fs.existsSync(bundled)
 const origin = new URL(process.env.SITE_URL || 'http://127.0.0.1:8000').origin;
 const evidence = process.env.KRO_REPORT_DIR;
 const kinoArtwork = /\/studio\/assets\/kino-covers\/[a-z]+\.webp$/;
+const tanakhArtwork = /\/studio\/assets\/tanakh-covers\/(01-david|02-daniel|03-sea|04-lamp|05-tiles)\.webp$/;
 
 async function open(page, search = '') {
   await page.goto(origin + '/' + search, {waitUntil: 'networkidle'});
@@ -44,14 +45,25 @@ async function cover(page, key) {
   });
 }
 
-async function nextKinoCover(page, previous) {
-  await page.waitForFunction(previous => {
-    const current = document.querySelector('.app-cover.is-visible[data-app="kino"]');
+async function nextCover(page, key, previous) {
+  await page.waitForFunction(({key, previous}) => {
+    const current = document.querySelector('.app-cover.is-visible[data-app="' + key + '"]');
     return current && current.currentSrc !== previous;
-  }, previous);
-  const url = await cover(page, 'kino');
-  assert.match(url, kinoArtwork);
+  }, {key, previous});
+  const url = await cover(page, key);
+  assert.match(url, key === 'tanakh' ? tanakhArtwork : kinoArtwork);
   return url;
+}
+
+async function checkCycle(page, key, firstCover) {
+  const cycle = [firstCover];
+  for (let i = 1; i < 5; i++) {
+    if (i % 2) await orbit(page, key);
+    else await choose(page, key);
+    cycle.push(await nextCover(page, key, cycle.at(-1)));
+  }
+  assert.equal(new Set(cycle).size, 5, key + ' shows all five covers before repeating');
+  return cycle;
 }
 
 async function capture(page, title, width) {
@@ -83,11 +95,11 @@ async function checkLayout(browser, width) {
     await page.waitForFunction(() => window.KROPrototype.getState().shot === 1);
     await cover(page, null);
     const initialRequests = new Set(requests);
-    assert.ok(![...requests].some(url => kinoArtwork.test(url)), 'Wait for a choice before downloading any cover');
+    assert.ok(![...requests].some(url => kinoArtwork.test(url) || tanakhArtwork.test(url)), 'Wait for a choice before downloading any cover');
 
     if (mobile) await choose(page, 'kino');
     else await orbit(page, 'kino');
-    const kino = await nextKinoCover(page, '');
+    const kino = await nextCover(page, 'kino', '');
     assert.equal([...requests].filter(url => kinoArtwork.test(url)).length, 1, 'Load the chosen image only');
     await capture(page, 'sovietkino', width);
     await page.locator('.lang-toggle').click();
@@ -113,20 +125,16 @@ async function checkLayout(browser, width) {
       assert.equal(await page.evaluate(() => window.KROPrototype.getState().shot), before.shot);
     }
     assert.equal(await cover(page, 'kino'), kino);
-    const cycle = [kino];
-    for (let i = 1; i < 5; i++) {
-      if (i % 2) await orbit(page, 'kino');
-      else await choose(page, 'kino');
-      cycle.push(await nextKinoCover(page, cycle.at(-1)));
-    }
-    assert.equal(new Set(cycle).size, 5, 'All five choices have different backgrounds');
+    const kinoCycle = await checkCycle(page, 'kino', kino);
     await choose(page, 'beer');
     const beer = await cover(page, 'beer');
     await capture(page, 'beer', width);
     assert.notEqual(kino, beer);
     await choose(page, 'tanakh');
-    const tanakh = await cover(page, 'tanakh');
+    const tanakh = await nextCover(page, 'tanakh', '');
+    assert.equal([...requests].filter(url => tanakhArtwork.test(url)).length, 1, 'Load only the selected Tanakh image');
     await capture(page, 'tanakh', width);
+    const tanakhCycle = await checkCycle(page, 'tanakh', tanakh);
     await choose(page, 'echo');
     const echo = await cover(page, 'echo');
     await capture(page, 'blabflip', width);
@@ -139,10 +147,12 @@ async function checkLayout(browser, width) {
       await choose(page, noCover);
       await cover(page, null);
     }
-    await choose(page, 'kino');
-    assert.equal(await cover(page, 'kino'), cycle[0], 'The cycle restarts after five images');
-    await open(page, '?app=kino&lang=en');
-    assert.equal(await cover(page, 'kino'), cycle[1], 'Deep links continue the sequence after navigation');
+    for (const [key, cycle] of [['kino', kinoCycle], ['tanakh', tanakhCycle]]) {
+      await choose(page, key);
+      assert.equal(await cover(page, key), cycle[0], key + ' restarts after five images');
+      await open(page, '?app=' + key + '&lang=en');
+      assert.equal(await cover(page, key), cycle[1], key + ' continues the sequence after navigation');
+    }
     await open(page, '?app=unknown');
     await cover(page, null);
     assert.deepEqual(errors, []);
@@ -170,7 +180,7 @@ async function checkInterrupted(browser, switchApp) {
     const slow = (await requested).url();
     const target = switchApp ? 'beer' : 'kino';
     await orbit(page, target);
-    const fast = switchApp ? await cover(page, 'beer') : await nextKinoCover(page, slow);
+    const fast = switchApp ? await cover(page, 'beer') : await nextCover(page, 'kino', slow);
     releaseCover();
     await page.waitForFunction(url => [...document.querySelectorAll('.app-cover')]
       .some(image => image.src === url && image.complete && image.naturalWidth), slow);
@@ -204,7 +214,7 @@ async function checkInterrupted(browser, switchApp) {
     await checkLayout(browser, 390);
     await checkInterrupted(browser, true);
     await checkInterrupted(browser, false);
-    console.log('Verified all five covers, repeat selections, deep links, gestures, disabled storage and interrupted loads.');
+    console.log('Verified both five-cover cycles, repeat selections, deep links, gestures, disabled storage and interrupted loads.');
   } finally {
     await browser.close();
   }

@@ -9,7 +9,7 @@
   const covers={
     kino:['chess','harbor','pluk','office','badges'].map(name=>prefix+'assets/kino-covers/'+name+'.webp'),
     echo:['concepts/assets/blabflip-art.jpg'],
-    tanakh:['tanakh-quiz/assets/social-cover.png'],
+    tanakh:['01-david','02-daniel','03-sea','04-lamp','05-tiles'].map(name=>prefix+'assets/tanakh-covers/'+name+'.webp'),
     beer:[prefix+'assets/beer-arcade-cover.webp']
   };
   for(const key of source.order){

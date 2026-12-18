@@ -56,9 +56,6 @@
   transition: opacity 520ms ease-in-out;
 }
 .app-cover.is-visible { opacity: .52; }
-/* The Tanakh promotional poster includes type and a phone of its own. */
-.app-cover[data-app="tanakh"] { filter: blur(3px); }
-.app-cover[data-app="tanakh"].is-visible { opacity: .34; }
 html[dir="rtl"] .app-cover { mask-image: linear-gradient(250deg, #0006, #000d 42%, #000 75%); }
 #studio-home[data-motion="paused"] .app-cover { transition: none; }
 @media (max-width: 700px) {
