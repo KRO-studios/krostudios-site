@@ -8,6 +8,7 @@ const bundled = path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-run
 const {chromium} = require(process.env.KRO_PLAYWRIGHT || (fs.existsSync(bundled) ? bundled : 'playwright'));
 const origin = new URL(process.env.SITE_URL || 'http://127.0.0.1:8000').origin;
 const evidence = process.env.KRO_REPORT_DIR;
+const kinoArtwork = /\/studio\/assets\/kino-covers\/[a-z]+\.webp$/;
 
 async function open(page, search = '') {
   await page.goto(origin + '/' + search, {waitUntil: 'networkidle'});
@@ -43,6 +44,16 @@ async function cover(page, key) {
   });
 }
 
+async function nextKinoCover(page, previous) {
+  await page.waitForFunction(previous => {
+    const current = document.querySelector('.app-cover.is-visible[data-app="kino"]');
+    return current && current.currentSrc !== previous;
+  }, previous);
+  const url = await cover(page, 'kino');
+  assert.match(url, kinoArtwork);
+  return url;
+}
+
 async function capture(page, title, width) {
   if (!evidence) return;
   await page.evaluate(async () => {
@@ -72,10 +83,12 @@ async function checkLayout(browser, width) {
     await page.waitForFunction(() => window.KROPrototype.getState().shot === 1);
     await cover(page, null);
     const initialRequests = new Set(requests);
+    assert.ok(![...requests].some(url => kinoArtwork.test(url)), 'Wait for a choice before downloading any cover');
 
     if (mobile) await choose(page, 'kino');
     else await orbit(page, 'kino');
-    const kino = await cover(page, 'kino');
+    const kino = await nextKinoCover(page, '');
+    assert.equal([...requests].filter(url => kinoArtwork.test(url)).length, 1, 'Load the chosen image only');
     await capture(page, 'sovietkino', width);
     await page.locator('.lang-toggle').click();
     await page.locator('.studio-language-switch [data-language="he"]').click();
@@ -100,6 +113,13 @@ async function checkLayout(browser, width) {
       assert.equal(await page.evaluate(() => window.KROPrototype.getState().shot), before.shot);
     }
     assert.equal(await cover(page, 'kino'), kino);
+    const cycle = [kino];
+    for (let i = 1; i < 5; i++) {
+      if (i % 2) await orbit(page, 'kino');
+      else await choose(page, 'kino');
+      cycle.push(await nextKinoCover(page, cycle.at(-1)));
+    }
+    assert.equal(new Set(cycle).size, 5, 'All five choices have different backgrounds');
     await choose(page, 'beer');
     const beer = await cover(page, 'beer');
     await capture(page, 'beer', width);
@@ -119,45 +139,57 @@ async function checkLayout(browser, width) {
       await choose(page, noCover);
       await cover(page, null);
     }
+    await choose(page, 'kino');
+    assert.equal(await cover(page, 'kino'), cycle[0], 'The cycle restarts after five images');
     await open(page, '?app=kino&lang=en');
-    await cover(page, 'kino');
+    assert.equal(await cover(page, 'kino'), cycle[1], 'Deep links continue the sequence after navigation');
     await open(page, '?app=unknown');
     await cover(page, null);
     assert.deepEqual(errors, []);
-    return kino;
   } finally {
     await context.close();
   }
 }
 
-async function checkInterrupted(browser, kino) {
+async function checkInterrupted(browser, switchApp) {
   const page = await browser.newPage({reducedMotion: 'reduce'});
   page.setDefaultTimeout(9000);
   try {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {get() { throw new Error('Storage disabled'); }});
+    });
     await open(page);
     let releaseCover;
     const resume = new Promise(resolve => { releaseCover = resolve; });
-    await page.route(kino, async route => {
+    await page.route(kinoArtwork, async route => {
       await resume;
       await route.continue();
     }, {times: 1});
-    const requested = page.waitForRequest(kino);
+    const requested = page.waitForRequest(kinoArtwork);
     await choose(page, 'kino');
-    await requested;
+    const slow = (await requested).url();
+    const target = switchApp ? 'beer' : 'kino';
+    await orbit(page, target);
+    const fast = switchApp ? await cover(page, 'beer') : await nextKinoCover(page, slow);
+    releaseCover();
+    await page.waitForFunction(url => [...document.querySelectorAll('.app-cover')]
+      .some(image => image.src === url && image.complete && image.naturalWidth), slow);
+    assert.equal(await cover(page, target), fast, 'A late cover cannot replace the newer selection');
+    if (switchApp) return;
     await choose(page, 'beer');
     const beer = await cover(page, 'beer');
-    releaseCover();
-    await page.waitForLoadState('networkidle');
-    assert.equal(await cover(page, 'beer'), beer, 'A slow cover cannot replace the newer selection');
-
-    await page.route(kino, route => route.abort('failed'));
-    await page.reload({waitUntil: 'networkidle'});
-    const failed = page.waitForEvent('requestfailed', request => request.url() === kino);
+    await page.route(kinoArtwork, route => route.abort('failed'), {times: 1});
+    const failed = page.waitForEvent('requestfailed', request => kinoArtwork.test(request.url()));
     await choose(page, 'kino');
-    await failed;
+    const missing = (await failed).url();
+    assert.notEqual(await cover(page, 'kino'), missing, 'Skip one unavailable image');
+    await page.route(kinoArtwork, route => route.abort('failed'));
+    await open(page);
+    await choose(page, 'kino');
+    await page.waitForLoadState('networkidle');
     await cover(page, null);
     await choose(page, 'beer');
-    await cover(page, 'beer');
+    assert.equal(await cover(page, 'beer'), beer);
   } finally {
     await page.close();
   }
@@ -168,10 +200,11 @@ async function checkInterrupted(browser, kino) {
   const executablePath = process.env.KRO_CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined);
   const browser = await chromium.launch({headless: true, executablePath});
   try {
-    const kino = await checkLayout(browser, 1440);
+    await checkLayout(browser, 1440);
     await checkLayout(browser, 390);
-    await checkInterrupted(browser, kino);
-    console.log('Verified the original homepage, selected artwork, deep links, gestures, late loads and failed images on desktop and mobile.');
+    await checkInterrupted(browser, true);
+    await checkInterrupted(browser, false);
+    console.log('Verified all five covers, repeat selections, deep links, gestures, disabled storage and interrupted loads.');
   } finally {
     await browser.close();
   }

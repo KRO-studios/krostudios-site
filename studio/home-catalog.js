@@ -7,10 +7,10 @@
   const appleIds={kino:'6812753192',tanakh:'6797598421'};
   const playPackages={kino:'com.krostudios.sovietkino',tanakh:'com.krostudios.tanakh_quiz'};
   const covers={
-    kino:'sovietkino/assets/web/port-key-1100.webp',
-    echo:'concepts/assets/blabflip-art.jpg',
-    tanakh:'tanakh-quiz/assets/social-cover.png',
-    beer:prefix+'assets/beer-arcade-cover.webp'
+    kino:['chess','harbor','pluk','office','badges'].map(name=>prefix+'assets/kino-covers/'+name+'.webp'),
+    echo:['concepts/assets/blabflip-art.jpg'],
+    tanakh:['tanakh-quiz/assets/social-cover.png'],
+    beer:[prefix+'assets/beer-arcade-cover.webp']
   };
   for(const key of source.order){
     const app=source.apps[key];
@@ -20,7 +20,8 @@
     const fallbacks=[...app.fallbacks,...gallery.map((_,index)=>`assets/gallery-phones/${key}-${index+app.shots.length}.webp`)];
     apps[key]=Object.freeze({...app,
       icon:prefix+app.icon,
-      coverUrl:covers[key]||null,
+      coverUrl:covers[key]?.[0]||null,
+      coverUrls:Object.freeze(covers[key]||[]),
       appStoreUrl:appleIds[key]?'https://apps.apple.com/app/id'+appleIds[key]:null,
       googlePlayUrl:playPackages[key]?'https://play.google.com/store/apps/details?id='+playPackages[key]:(playListing?app.url:null),
       websiteUrl:app.websiteUrl||(playListing?null:app.url),

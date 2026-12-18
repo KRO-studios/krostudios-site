@@ -12,29 +12,64 @@
   const publisherApple = get('.publisher-ios'), publisherPlay = get('.publisher-play');
   const options = new Map();
   const coverLayer = get('.app-covers');
+  const nextCover = new Map();
   let selectedCover = null;
 
-  function showCover(key) {
-    if (!coverLayer) return;
-    const app = Object.hasOwn(catalog.apps,key) ? catalog.apps[key] : null;
-    selectedCover = app?.coverUrl ? key : null;
-    let existing = false;
-    for (const image of coverLayer.children) {
-      const current = image.dataset.app === selectedCover;
-      image.classList.toggle('is-visible',current && image.complete && image.naturalWidth > 0);
-      if (current) existing = true;
+  function coverForChoice(key, urls) {
+    if (urls.length < 2) return urls[0];
+    const storageKey = 'kro-studio-next-cover-' + key;
+    if (!nextCover.has(key)) {
+      let saved;
+      try { saved = localStorage.getItem(storageKey); } catch { /* Storage is optional. */ }
+      const index = urls.indexOf(saved);
+      nextCover.set(key, index < 0 ? Math.floor(Math.random() * urls.length) : index);
     }
-    if (!selectedCover || existing) return;
+    const index = nextCover.get(key);
+    const next = (index + 1) % urls.length;
+    nextCover.set(key, next);
+    try { localStorage.setItem(storageKey, urls[next]); } catch { /* Keep cycling in this tab. */ }
+    return urls[index];
+  }
+
+  function revealCover(target) {
+    for (const image of coverLayer.children) {
+      image.classList.toggle('is-visible', image === target);
+    }
+  }
+
+  function showCover(key, attempts = 0) {
+    if (!coverLayer) return;
+    const urls = Object.hasOwn(catalog.apps, key) ? catalog.apps[key].coverUrls : [];
+    if (!urls.length || attempts >= urls.length) {
+      selectedCover = null;
+      revealCover(null);
+      return;
+    }
+    const url = coverForChoice(key, urls);
+    // Keep the previous photo visible while another one for this app loads.
+    if (selectedCover?.dataset.app !== key) revealCover(null);
+    const existing = Array.from(coverLayer.children).find(image => image.getAttribute('src') === url);
+    if (existing) {
+      selectedCover = existing;
+      if (existing.complete && existing.naturalWidth) revealCover(existing);
+      return;
+    }
     const image = new Image();
+    selectedCover = image;
     image.className = 'app-cover';
     image.dataset.app = key;
     image.alt = '';
     image.decoding = 'async';
     image.draggable = false;
-    image.onload = () => image.classList.toggle('is-visible',selectedCover === key);
-    image.onerror = () => image.remove();
+    image.onload = () => {
+      if (selectedCover === image) revealCover(image);
+    };
+    image.onerror = () => {
+      image.remove();
+      if (selectedCover === image) showCover(key, attempts + 1);
+    };
     coverLayer.append(image);
-    image.src = app.coverUrl;
+    image.src = url;
   }
   const restoreCover = () => showCover(new URLSearchParams(location.search).get('app'));
   stage.addEventListener('kro:appchoice',event => showCover(event.detail.key));
