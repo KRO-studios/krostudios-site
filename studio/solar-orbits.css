@@ -62,7 +62,9 @@ html[dir="rtl"] #studio-home .prototype[data-silk="responsive"] { --solar-center
 html[lang="ru"] #studio-home .prototype[data-silk="responsive"] .hero-copy h1 { font-size: clamp(37px, 4.7vw, 82px); }
 #studio-home .prototype[data-silk="responsive"] .phone-host { left: var(--solar-center); }
 #studio-home .prototype[data-silk="responsive"] .hero-copy .tip-row {
-  position: static;
+  position: relative;
+  inset: auto;
+  isolation: isolate;
   transform: none;
   min-height: 19px;
   max-width: 100%;
@@ -70,7 +72,18 @@ html[lang="ru"] #studio-home .prototype[data-silk="responsive"] .hero-copy h1 { 
   padding: 0 2px;
   text-align: start;
   background: transparent;
-  color: #c7b5c0;
+  color: #faf2e7;
+  font-size: 12px;
+  text-shadow: 0 1px 3px #08060de0;
+}
+/* Keep the headline transparent and shade only the instructions. */
+#studio-home .tip-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -26px -54px;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #09071161 12%, #0907114d 50%, #09071124 72%, transparent 100%);
 }
 
 /* The path and its light catch share the exact ellipse used by the moving icons. */
@@ -179,10 +192,29 @@ html[dir="rtl"] #studio-home .solar-planet .app-node[data-world] { left: 0; }
   #studio-home .solar-planet .app-node:hover .app-icon { scale: 1.035; }
   #studio-home .solar-planet:hover .app-icon::after { opacity: .52; }
 }
-#studio-home .solar-planet .app-node[aria-pressed="true"] .app-icon::after,
 #studio-home .solar-planet:focus-within .app-icon::after,
 #studio-home .solar-planet[data-pending] .app-icon::after {
   opacity: .88;
+}
+/* Keep a steady selection edge as the outer halo pulses. */
+#studio-home .solar-planet .app-node[aria-pressed="true"] .app-icon::after {
+  inset: -4px;
+  border: 1.5px solid #ffdf92;
+  box-shadow: 0 0 1px 1px #56351e, 0 0 7px #ffd682aa, inset 0 0 5px #ffcb6866;
+  opacity: 1;
+}
+#studio-home .solar-planet .app-node[aria-pressed="true"] .app-icon::before {
+  inset: -8px;
+  mask: none;
+  background: none;
+  border: 1px solid #ffe7a983;
+  box-shadow: 0 0 17px 2px #f3ba552e;
+  opacity: .78;
+  animation: champagne-halo 3.4s ease-in-out infinite;
+}
+@keyframes champagne-halo {
+  0%,100% { opacity: .52; transform: scale(.96); }
+  52% { opacity: 1; transform: scale(1.04); }
 }
 #studio-home .solar-planet .app-node:is([data-contact], :active) .app-icon {
   scale: .93;
@@ -195,8 +227,7 @@ html[dir="rtl"] #studio-home .solar-planet .app-node[data-world] { left: 0; }
 #studio-home .solar-planet .orbit-pulse {
   position: absolute;
   inset: -3px;
-  border: 1px solid;
-  border-color: #ffe7ad #ffbcd1 #f4a4c5 #f7d9aa;
+  border: 1px solid #fff0c3;
   border-radius: 50%;
   box-shadow: 0 0 6px #fda9c66b;
   opacity: 0;
@@ -215,9 +246,11 @@ html[dir="rtl"] #studio-home .solar-planet .app-node[data-world] { left: 0; }
   box-shadow: 0 0 4px #ffd494;
 }
 @media (prefers-reduced-motion: reduce) {
+  #studio-home .solar-planet .app-node[aria-pressed="true"] .app-icon::before { animation: none; }
   #studio-home .solar-planet .app-node[data-world] .app-icon { scale: 1; transition: none; }
   #studio-home .solar-planet .app-node[data-world] .app-icon::after { transition: none; }
 }
+#studio-home[data-motion="paused"] .solar-planet .app-node[aria-pressed="true"] .app-icon::before { animation-play-state: paused; }
 #studio-home[data-motion="paused"] .solar-planet .app-node .app-icon { scale: 1; transition: none; }
 #studio-home[data-motion="paused"] .solar-planet .app-node .app-icon::after { transition: none; }
 #studio-home .solar-planet .app-title {
@@ -235,7 +268,11 @@ html[dir="rtl"] #studio-home .solar-planet .app-node[data-world] { left: 0; }
   white-space: nowrap;
   text-shadow: none;
 }
-#studio-home .solar-planet .app-node[aria-pressed="true"] .app-title { color: #ffdaea; }
+#studio-home .solar-planet .app-node[aria-pressed="true"] .app-title {
+  color: #ffe7a8;
+  border: 1px solid #ecc17e63;
+  background: #1c1512f5;
+}
 #studio-home .solar-planet .orbit-site-link {
   position: absolute;
   left: 0 !important;
@@ -321,8 +358,11 @@ html[dir="rtl"] #studio-home .solar-planet .app-node[data-world] { left: 0; }
   }
   #studio-home .solar-planet .app-node:is([aria-pressed="true"], :focus-visible) .app-title { visibility: visible; }
   #studio-home .solar-planet .orbit-site-link { display: none; }
-  #studio-home .prototype[data-silk="responsive"] .tip-row { font-size: 10px; }
+  #studio-home .prototype[data-silk="responsive"] .hero-copy .tip-row { font-size: 11px; }
 }
 @media (max-width: 360px) {
   #studio-home .solar-planet .app-node[aria-pressed="true"]:not(:focus-visible) .app-title { visibility: hidden; }
+}
+@media (max-width: 355px) {
+  #studio-home .prototype[data-silk="responsive"] .hero-copy .tip-row { font-size: 10.5px; gap: 5px; }
 }

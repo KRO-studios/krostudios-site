@@ -7,11 +7,22 @@
   const TAU=Math.PI*2;
   const clamp=(value,min=0,max=1)=>Math.max(min,Math.min(max,value));
   const mix=(a,b,t)=>a+(b-a)*t;
-  const GOLD=[240,195,115],ROSE=[232,142,188];
-  const rgb=(tone,energy=1,alpha=1)=>{
-    const color=GOLD.map((value,index)=>Math.round(clamp(mix(value,ROSE[index],clamp(tone))*energy,0,255)));
-    return `rgba(${color[0]},${color[1]},${color[2]},${clamp(alpha)})`;
+  // Each palette lights the fabric, its two sets of threads and the reflection.
+  // The studio setting reproduces the original shader, including its warm glint.
+  const lights={
+    studio:    ['ea9b48','dd6d9d','f0c373','e88ebc','ffebd2','ffd89e','ffbadf','8d4729','7c3762'],
+    kino:      ['e99345','b85646','ffc265','f0a471','ffebc0','ffeaba','ffae6b','9b4926','713e44'],
+    echo:      ['9853fc','ec6ac3','a693ff','ff8cce','eadbff','b3baff','ffc0f2','5a3da4','9b368d'],
+    tanakh:    ['26b491','eead4e','58ecc4','ffd375','e3ffdc','a0ffde','ffe2a3','126c62','ad6a36'],
+    'half-life':['ff7228','cd4435','ffae49','ff6946','ffe5bf','ffce86','ff9165','b14411','a43220'],
+    dune:      ['d69b53','b95836','ffd086','e39671','ffeacc','ffe1ac','ffb285','9c5d24','90411d'],
+    rap:       ['319fee','6362fa','71d4ff','8889ff','d6efff','aeeeff','a7aaff','2145aa','4734ad'],
+    beer:      ['f7b933','dc752c','ffdd68','ffb044','fff2b4','ffed94','ffb35f','b57817','a14b1b'],
+    feed:      ['fa8b82','b869de','ffbf94','f996e5','ffe3ef','ffd2ad','ffa9df','ad4a58','773984']
   };
+  for(const key of Object.keys(lights)){
+    lights[key]=lights[key].map(hex=>hex.match(/../g).map(value=>parseInt(value,16)));
+  }
   // Each row is one continuous warp thread. Projecting the same cross-section
   // for the fabric and the threads lets the sheen roll over a real fold.
   function createResponsiveSilk(){
@@ -27,8 +38,31 @@
       fold:new Float32Array(columns+1),
       flash:new Float32Array(columns+1)
     }));
-    const warm=[234,155,72],rose=[221,109,157];
-    const glint=[255,235,210];
+    const current=lights.studio.map(rgb=>rgb.slice());
+    const [warm,rose,threadA,threadB,glint,edgeA,edgeB,washA,washB]=current;
+    let start=current, destination=lights.studio, changedAt=null;
+    function setPalette(key,instant){
+      const next=Object.hasOwn(lights,key)?lights[key]:lights.studio;
+      if(destination===next&&!instant)return;
+      // A rapid second choice should continue from the currently rendered color.
+      start=current.map(color=>color.slice());
+      destination=next;
+      changedAt=performance.now();
+      if(instant)updateLight(false);
+    }
+    function updateLight(moving){
+      if(changedAt===null)return;
+      const progress=moving?clamp((performance.now()-changedAt)/720):1;
+      const weight=progress*progress*(3-2*progress);
+      for(let i=0;i<current.length;i++){
+        for(let c=0;c<3;c++)current[i][c]=mix(start[i][c],destination[i][c],weight);
+      }
+      if(progress>=1)changedAt=null;
+    }
+    const tinted=(a,b,t,alpha,energy=1)=>{
+      const channels=a.map((v,i)=>Math.round(clamp(mix(v,b[i],t)*energy,0,255)));
+      return 'rgba('+channels.join(',')+','+clamp(alpha)+')';
+    };
     const bell=x=>Math.exp(-x*x);
     let tiltX=0,tiltY=0,tension=0;
     function trace(ctx,layer,row,reverse){
@@ -50,6 +84,7 @@
       const {w,h,phone,time,pose,mouse}=scene;
       if(w<2||h<2)return;
       const moving=scene.motion&&!scene.reduced;
+      updateLight(moving);
       const dt=clamp(scene.dt,0,.08);
       if(moving){
         const follow=1-Math.exp(-dt*12);
@@ -70,8 +105,8 @@
       const pointerX=scene.reduced?0:mouse.x,pointerY=scene.reduced?0:mouse.y;
       const drift=Math.sin(time*.155)*.145;
       ctx.save();
-      wash(ctx,phone.x-w*.15,center+amp*.55,w*.47,amp*1.40,'rgba(141,71,41,.16)');
-      wash(ctx,phone.x+w*.22,center-amp*.36,w*.40,amp*1.24,'rgba(124,55,98,.15)');
+      wash(ctx,phone.x-w*.15,center+amp*.55,w*.47,amp*1.40,tinted(washA,washA,0,.16));
+      wash(ctx,phone.x+w*.22,center-amp*.36,w*.40,amp*1.24,tinted(washB,washB,0,.15));
       for(let index=0;index<layers.length;index++){
         const layer=layers[index],rear=index!==2;
         for(let i=0;i<=columns;i++){
@@ -140,7 +175,7 @@
           const t=stop/28,i=Math.round(t*columns),v=t*1.24-.12;
           const hue=rear?clamp(.92-v*.7):clamp(v*.94+.06);
           const shine=.10+.16*Math.pow(Math.abs(layer.fold[i]),2)+.48*layer.flash[i];
-          fibre.addColorStop(t,rgb(hue,1.15,shine*layer.opacity));
+          fibre.addColorStop(t,tinted(threadA,threadB,hue,shine*layer.opacity,1.15));
         }
         ctx.strokeStyle=fibre;
         for(let row=0;row<=layer.rows;row++){
@@ -153,7 +188,7 @@
             const v=j/20;
             const energy=.025+.65*bell((v-.22-Math.sin(time*.28)*.036)/.10)
               +.68*bell((v-.77-Math.cos(time*.24)*.044)/.09);
-            reflection.addColorStop(v,`rgba(255,${Math.round(216-v*30)},${Math.round(158+v*65)},${energy})`);
+            reflection.addColorStop(v,tinted(edgeA,edgeB,v,energy));
           }
           ctx.strokeStyle=reflection;ctx.beginPath();
           for(let i=0;i<=columns;i++){
@@ -164,7 +199,7 @@
             const y=mix(layer.y[lo][i],layer.y[lo+1][i],weight);
             if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
           }
-          ctx.lineWidth=1.8;ctx.shadowColor='#ffbaa1';ctx.shadowBlur=10;ctx.stroke();
+          ctx.lineWidth=1.8;ctx.shadowColor=destination===lights.studio?'#ffbaa1':tinted(edgeA,edgeB,.5,1);ctx.shadowBlur=10;ctx.stroke();
           ctx.shadowBlur=0;ctx.lineWidth=.7;ctx.stroke();
         }
         if(pulse&&index===2){
@@ -173,7 +208,7 @@
           const gleam=ctx.createLinearGradient(0,0,w,0);
           for(let j=0;j<=44;j++){
             const v=j/44,strength=envelope*bell((Math.abs(v-origin)-crest)/.045);
-            gleam.addColorStop(v,`rgba(255,220,189,${strength*.86})`);
+            gleam.addColorStop(v,tinted(edgeA,edgeB,v,strength*.86));
           }
           ctx.strokeStyle=gleam;ctx.lineWidth=1.15;
           for(let row=7;row<layer.rows;row+=6){ctx.beginPath();trace(ctx,layer,row,false);ctx.stroke();}
@@ -182,7 +217,7 @@
       }
       ctx.restore();
     }
-    return {draw};
+    return {draw,setPalette};
   }
 
   function mount(canvas,stage,host,nodes,reduced){
@@ -301,6 +336,11 @@
     stage.addEventListener('pointermove',onPointer);stage.addEventListener('pointerleave',onLeave);
     document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
     const api={
+      setPalette(key,instant=false){
+        if(destroyed)return;
+        silk.setPalette(key,instant||!canAnimate());
+        if(instant||!canAnimate())draw();
+      },
       setWorld(value){
         if(destroyed||!Number.isInteger(value)||value<0||value>=links.length)return;
         const changed=targetWorld!==null&&targetWorld!==value;

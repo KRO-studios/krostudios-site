@@ -91,10 +91,15 @@
     coverLayer.append(image);
     image.src = url;
   }
-  const restoreCover = () => showCover(new URLSearchParams(location.search).get('app'));
-  stage.addEventListener('kro:appchoice',event => showCover(event.detail.key));
-  window.addEventListener('popstate',restoreCover);
-  restoreCover();
+  // Keep studio colors until an explicit choice, including on the first phone tap.
+  function showScene(key, instant = false) {
+    preview.field?.setPalette?.(key, instant);
+    showCover(key);
+  }
+  const restoreScene = () => showScene(new URLSearchParams(location.search).get('app'), true);
+  stage.addEventListener('kro:appchoice',event => showScene(event.detail.key));
+  window.addEventListener('popstate',restoreScene);
+  restoreScene();
 
   const words = {
     en: {
