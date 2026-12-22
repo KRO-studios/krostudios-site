@@ -37,6 +37,84 @@
   display: block; height: var(--bridge-scene-height); min-height: 0; padding: 0;
   background: radial-gradient(ellipse at 48% 57%, #21171d 0%, #100e15 36%, #0a090f 75%);
 }
+/* Only the initial cookie prompt precedes the header. Give the translated
+   prompt and store buttons their natural height, and the scene the rest. */
+#studio-home:has(> .kro-analytics:first-child) {
+  display: grid;
+  min-height: 100svh;
+  grid-template: auto auto minmax(450px, 1fr) auto / minmax(0, 1fr);
+
+  & > .prototype {
+    height: auto;
+    container-type: size;
+    --bridge-scene-height: 100cqh;
+  }
+  & .kro-analytics-panel {
+    padding-block: 6px;
+    gap: 5px 16px;
+    font-size: 13px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  /* Wide screens have room between the logo and the header actions. */
+  @media (min-width: 901px) {
+    grid-template-rows: auto minmax(450px, 1fr) auto;
+    & > .studio-header {
+      grid-area: 1 / 1;
+      height: auto;
+      min-height: var(--header-height);
+    }
+    & > .kro-analytics {
+      grid-area: 1 / 1;
+      align-self: center;
+      z-index: 11;
+      width: auto;
+      margin-inline: calc(3vw + 80px) calc(3vw + 244px);
+    }
+    & .kro-analytics-panel {
+      background: transparent;
+      border: none;
+      padding-inline: 0;
+      flex-wrap: nowrap;
+    }
+    & .kro-analytics-panel p { max-width: 44ch; }
+    & .kro-analytics-actions { flex: none; }
+  }
+
+  /* Leave clearance for the icons above and below the handset. */
+  @media (max-width: 900px) and (min-height: 801px) and (max-height: 860px) {
+    & .prototype[data-silk] {
+      --phone-width: min(34vw, calc((100cqh - var(--solar-heading-space)) * .23), 210px);
+    }
+  }
+
+  /* Keep the tap targets at least 44px even with the longer translations. */
+  @media (max-width: 900px) and (max-height: 800px) {
+    grid-template-rows: auto auto minmax(380px, 1fr) auto;
+    --header-height: clamp(52px, 10vw, 64px);
+    --dock-height: auto;
+    & > .store-dock { row-gap: 4px; padding-block: 5px; }
+    & .prototype .hero-copy { inset-block-start: 8px; }
+    & .prototype[data-silk] .hero-copy h1 { font-size: min(7vw, 31px); margin-bottom: 6px; }
+    & .hero-copy h1 span { display: inline; }
+    & .hero-lead { margin-inline-end: .2em; }
+    & .prototype[data-silk] {
+      --phone-y: calc(50% + 56px);
+      --planet-size: 44px;
+    }
+  }
+
+  /* If the whole scene cannot fit, keep downloads above it without covering the phone. */
+  @media (max-height: 620px), (max-width: 690px) and (max-height: 665px), (max-width: 370px) and (max-height: 700px) {
+    grid-template-rows: none;
+    & > .prototype {
+      order: 1;
+      --bridge-scene-height: 480px;
+      height: var(--bridge-scene-height);
+    }
+  }
+}
 .app-covers {
   position: absolute;
   inset: 0;

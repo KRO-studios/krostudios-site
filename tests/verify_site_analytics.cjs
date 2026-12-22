@@ -88,9 +88,22 @@ async function consentChecks(browser) {
     const {page, context, tagRequests} = await openSite(browser, testId, {viewport:{width:320,height:568}, hasTouch:true, isMobile:true});
     await page.goto(origin + '/?lang=' + lang);
     await page.waitForFunction(lang => document.querySelector('.kro-analytics')?.lang === lang, lang);
-    for (const action of ['allow','deny']) {
-      const box = await page.locator(consent(action)).boundingBox();
-      assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= -1 && box.x + box.width <= 321);
+    await appReady(page, 'kino');
+    await page.evaluate(() => document.fonts.ready);
+    // Check before any click can scroll a clipped button into view.
+    for (const [width,height] of [[1366,768],[768,1024],[390,844],[375,667],[568,320],[320,568]]) {
+      await page.setViewportSize({width,height});
+      for (const selector of [consent('allow'),consent('deny'),'.lang-toggle','.store-web','.store-ios','.store-play']) {
+        const visible = await page.locator(selector).evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth &&
+            box.top >= 0 && box.bottom <= innerHeight &&
+            el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        });
+        assert.ok(visible, `${lang} ${width}×${height}: ${selector} must be usable with the consent prompt open`);
+      }
+      const phone = await page.locator('.phone-host').boundingBox();
+      assert.ok(phone?.width > 0 && phone.height > 0, 'The phone must retain space in the scene');
     }
     assert.deepEqual(tagRequests, []);
     assert.equal(await page.locator(frameSelector).count(), 0);
