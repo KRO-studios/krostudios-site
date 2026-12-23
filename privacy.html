@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tanakh Quiz Privacy Policy — Kro Studios</title>
-<meta name="description" content="Privacy policy for the Tanakh Quiz app by Kro Studios, including leaderboard data, Firebase, advertising and in-app purchases.">
+<title>Tanakh Quiz Privacy Policy — KRO Studios</title>
+<meta name="description" content="Privacy policy for the Tanakh Quiz app by Kro Studios, including public scores, removal requests, Firebase, AdMob, optional analytics and purchases.">
 <link rel="canonical" href="https://krostudios.com/privacy.html">
 <meta name="theme-color" content="#061b2c">
 <meta property="og:type" content="website">
@@ -16,152 +16,194 @@
 <link rel="stylesheet" href="/tanakh-quiz/assets/content-pages.css">
 <link rel="stylesheet" href="/tanakh-quiz/assets/privacy-page.css">
   <script defer src="studio/site-analytics.js"></script>
+<style>
+  .policy-hero{padding-block:clamp(28px,4.5vw,56px)}
+  .policy-hero .langs{direction:ltr;background:var(--cream);margin:20px auto 0;max-width:100%}
+  .policy-hero .langs button{line-height:1.35}
+  .policy-main{padding-block:clamp(22px,4vw,52px) 110px}
+  .policy-card{padding:clamp(12px,4vw,38px)}
+  .policy-hero .policy-back{margin-top:13px}
+  .policy-card [id^=delete]{border:2px solid #146f67;scroll-margin-top:calc(80px + 1rem)}
+  .policy-card [data-lang], #main{scroll-margin-top:calc(80px + 1rem)}
+  .policy-card a[dir=ltr]{unicode-bidi:isolate}
+  .policy-card [id^=delete]:target{background:#fffdf3}
+  .policy-card .web-note{font-size:1rem;margin:18px 0 0}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<noscript><style>
+  .langs{display:none}
+  .policy-card [data-lang]{display:block}
+  #he{margin-top:30px}
+</style></noscript>
 </head>
 <body class="privacy-page">
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" data-he="דילוג לתוכן">Skip to content</a>
 
 <header class="site-header">
   <a class="brand" href="/tanakh-quiz/" aria-label="Tanakh Quiz home">
     <img src="/tanakh-quiz/assets/app-icon.png" width="46" height="46" alt="">
     <span>Tanakh Quiz</span>
   </a>
-  <nav class="site-nav" aria-label="Primary navigation">
-    <a href="/tanakh-quiz/">App</a>
-    <a href="/chidon-hatanach.html">Practice</a>
-    <a href="/psukim-mefursamim.html">Verses</a>
-    <a class="nav-cta" href="mailto:hello@krostudios.com">Contact</a>
+  <nav class="site-nav" aria-label="Primary navigation / ניווט ראשי">
+    <a href="/tanakh-quiz/" data-he="המשחק">App</a>
+    <a href="/chidon-hatanach.html" data-he="תרגול">Practice</a>
+    <a href="/psukim-mefursamim.html" data-he="פסוקים">Verses</a>
+    <a class="nav-cta" href="mailto:hello@krostudios.com" data-he="יצירת קשר">Contact</a>
   </nav>
 </header>
 
 <main id="main">
   <section class="policy-hero" aria-labelledby="policy-title">
     <img class="policy-icon" src="/tanakh-quiz/assets/app-icon.png" width="92" height="92" alt="">
-    <h1 id="policy-title">Privacy Policy</h1>
-    <p class="updated">Last updated: September 2026</p>
-    <a class="policy-back" href="/tanakh-quiz/">← Back to Tanakh Quiz</a>
+    <h1 id="policy-title" data-he="מדיניות פרטיות">Privacy Policy</h1>
+    <p class="updated" data-he="חידון תנ״ך · KRO Studios">Tanakh Quiz · KRO Studios</p>
+    <div class="langs" role="group" aria-label="Language / שפה">
+      <button type="button" id="b-he" lang="he" aria-controls="he" aria-pressed="false">עברית</button>
+      <button type="button" id="b-en" lang="en" aria-controls="en" aria-pressed="true">English</button>
+    </div>
+    <a id="removal-link" class="policy-back" href="#delete" data-he="בקשה להסרת רשומה מטבלת המובילים">Request leaderboard removal</a>
+    <noscript><p><a class="policy-back" lang="he" href="#delete-he">בקשה להסרת רשומה מטבלת המובילים</a></p></noscript>
   </section>
 
   <section class="policy-main">
     <div class="policy-card">
-
-  <div class="langs">
-    <button id="b-he" aria-pressed="false" onclick="pick('he')">עברית</button>
-    <button id="b-en" aria-pressed="true"  onclick="pick('en')">English</button>
+<!-- Tanakh Quiz policy start -->
+  <div id="en" lang="en" dir="ltr" data-lang class="on">
+    <section>
+      <h2>Updated 23 December 2026</h2>
+      <p>KRO Studios provides Tanakh Quiz. You can play without registering or giving a name. This policy explains what the game saves, what goes to Google or Apple, what other players can see and the choices you have.</p>
+    </section>
+    <section id="delete" tabindex="-1">
+      <h2>Remove a leaderboard entry</h2>
+      <p>To request removal of your public entry, email <a dir="ltr" href="mailto:hello@krostudios.com?subject=Tanakh%20Quiz%20leaderboard%20removal">hello@krostudios.com</a> with the nickname shown on the leaderboard. You can do this even after uninstalling the game. Please leave out passwords and payment details.</p>
+      <p>Removal applies to the public entry. It does not automatically erase ad reports, store transactions or other service records. A pending score upload or a later round with a saved name can create a new entry.</p>
+    </section>
+    <section>
+      <h2>What other players can see</h2>
+      <p>If you enter a name, choose a nickname you are comfortable making public. When you finish a scored round with a positive total, the game can automatically publish your nickname, best total score, selected badge and update time. Anyone can read the leaderboard records. The game can send a queued score when you reconnect.</p>
+      <p>If you share a result or achievement, the app you choose receives the text or image. It may include your nickname, score, attempts or streak.</p>
+    </section>
+    <section>
+      <h2>How Firebase identifies a player</h2>
+      <p>Google Firebase Authentication can create an anonymous Firebase account with a random identifier when you open the leaderboard, submit a score or the game reports an ad event. This can happen even if you never enter a name.</p>
+      <p>The identifier authenticates requests to Cloud Firestore and helps prevent others from changing your score. If you have a public entry, its record key contains that identifier. Anyone reading the record can see the key, even though the game hides it on screen.</p>
+    </section>
+    <section>
+      <h2>Device information and security</h2>
+      <p>Firebase receives technical details such as app and operating system versions and device model. Firebase services can use an installation ID to recognize an app installation. Authentication uses IP addresses to protect sign-in and prevent abuse. The game uses encrypted connections to send data to these services.</p>
+    </section>
+    <section>
+      <h2>Google AdMob and advertising</h2>
+      <p>AdMob provides banners and optional rewarded videos. When ad requests are allowed, a video can load before you choose to watch. Removing ads hides banners and ads on the results screen. Optional videos during play can still load.</p>
+      <p>Google may collect and share your IP address and approximate location inferred from it, device and advertising identifiers, applicable account identifiers, app launches, taps, video views, crash logs and diagnostics such as loading times. Google uses this information for advertising, analytics, performance measurement, fraud prevention, security and compliance.</p>
+    </section>
+    <section>
+      <h2>Advertising privacy choices</h2>
+      <p>Ads may be personalized where permitted. Where required, the game asks for your choices before requesting ads. You can revisit them under “Advertising privacy choices” in Settings when Google makes that option available. On iOS, Apple may also ask for permission to track. You can decline tracking and still see ads. KRO Studios does not sell or share personal information for marketing unrelated to the services described here.</p>
+    </section>
+    <section>
+      <h2>Private ad reports</h2>
+      <p>When ad requests are allowed, KRO Studios saves private reports in Cloud Firestore to measure offers shown and accepted, impressions, rewards, failures and estimated ad revenue. The game randomly assigns an offer of 40 or 50 coins per installation and saves it on the device so we can compare the offers.</p>
+      <p>A record contains the platform, ad placement, event and receipt time. It may include the assigned offer, an error code or the estimated amount paid to KRO Studios, its currency and precision. Firebase authenticates the request. The record itself contains no player ID, advertising ID, nickname, question or answer.</p>
+    </section>
+    <section>
+      <h2>Optional usage analytics</h2>
+      <p>“Share usage data” in Settings is off by default. If you turn it on, Google Analytics for Firebase may receive an app instance ID, app and device details, approximate location, sessions, screen views, ad impressions and, where purchase measurement is enabled, product and price information. We use these reports to improve the game.</p>
+      <p>You can turn this setting off at any time. It controls usage analytics only. Advertising choices, private ad reports and leaderboard updates operate separately.</p>
+    </section>
+    <section>
+      <h2>Purchases and reviews</h2>
+      <p>Google Play on Android and the Apple App Store through StoreKit on iOS handle purchases. The game uses purchase history, product IDs and transaction identifiers to deliver items, restore eligible purchases and avoid duplicate grants. The stores handle payment details. KRO Studios does not receive your card or bank details from them.</p>
+      <p>If you submit a rating or review through a store prompt, the store handles it under its own terms. Reviews may be public. You can manage them through the store.</p>
+    </section>
+    <section>
+      <h2>On your device and after a reset</h2>
+      <p>The game stores progress and preferences on your device. Device backups may include them. Daily reminders are scheduled on the device if you enable them.</p>
+      <p>Resetting progress keeps your coins, Remove Ads purchase, purchase records, usage analytics choice, certain daily limits and pending score uploads. A reset does not delete records stored online.</p>
+    </section>
+    <section>
+      <h2>How long information is kept</h2>
+      <p>Our public leaderboard entries and private ad reports have no automatic expiration in Firestore. They can remain until removed. Anonymous Firebase accounts also have no automatic deletion enabled. Google and Apple apply their own retention rules to information they process, including store transactions and service logs.</p>
+    </section>
+    <section>
+      <h2>Children’s privacy</h2>
+      <p>Tanakh Quiz is not specifically directed at children under 13. We do not knowingly collect identifying details from children under 13. If a child has shared such details with us, please contact us so we can locate and delete them.</p>
+    </section>
+    <section>
+      <h2>Contact and policy updates</h2>
+      <p>For privacy questions, contact KRO Studios at <a dir="ltr" href="mailto:hello@krostudios.com">hello@krostudios.com</a>. If you email us, we receive your address and message to handle your request. We update the date above when this policy changes.</p>
+    </section>
   </div>
-
-  <!-- ── Hebrew ─────────────────────────────────────── -->
-  <div id="he" data-lang dir="rtl">
+  <div id="he" lang="he" dir="rtl" data-lang>
     <section>
-      <h2>מבוא</h2>
-      <p>מדיניות פרטיות זו מסבירה אילו נתונים אפליקציית ״חידון תנ״ך״ אוספת, כיצד הם נשמרים ולשם מה הם משמשים. שימוש באפליקציה מהווה הסכמה לתנאים המפורטים כאן.</p>
+      <h2>עודכן ב־23 בדצמבר 2026</h2>
+      <p>חברת KRO Studios מפעילה את חידון תנ״ך. אפשר לשחק בלי להירשם ובלי למסור שם. כאן נסביר איזה מידע המשחק שומר, מה נשלח ל־Google או ל־Apple, מה שחקנים אחרים יכולים לראות ומה תוכלו לבחור.</p>
+    </section>
+    <section id="delete-he" tabindex="-1">
+      <h2>הסרת רשומה מטבלת המובילים</h2>
+      <p>כדי לבקש את הסרת הרשומה הציבורית שלכם, שלחו דוא״ל לכתובת <a dir="ltr" href="mailto:hello@krostudios.com?subject=Tanakh%20Quiz%20leaderboard%20removal">hello@krostudios.com</a> וציינו את הכינוי שמופיע בטבלת המובילים. אפשר לפנות אלינו גם לאחר הסרת המשחק מהמכשיר. אין לשלוח סיסמאות או פרטי תשלום.</p>
+      <p>ההסרה חלה על הרשומה הציבורית. היא אינה מוחקת אוטומטית דיווחי פרסומות, עסקאות בחנות או רשומות אחרות בשירותים השונים. עדכון ניקוד שממתין לשליחה או סיבוב נוסף עם שם שמור עשויים ליצור רשומה חדשה.</p>
     </section>
     <section>
-      <h2>מידע שאנו אוספים</h2>
-      <p><strong>שם השחקן</strong> — השם שתבחרו להזין מוצג לצד הציון שלכם בטבלת המובילים הגלובלית, יחד עם תג עיצוב אופציונלי שתבחרו לרכוש (אם בכלל). אין צורך בהרשמה או התחברות גלויות, בכתובת אימייל או בכל פרט מזהה אחר. כדי למנוע משחקנים אחרים לדרוס את הרשומה שלכם בטבלה, האפליקציה יוצרת ברקע מזהה אקראי של חשבון Firebase אנונימי.</p>
-      <p><strong>נתוני משחק</strong> — ציון, התקדמות, רצף ימי משחק, מטבעות ורכישות שנעשו בתוך האפליקציה. רוב הנתונים נשמרים רק על גבי המכשיר שלכם; רק השם, הציון, התג הנבחר ומזהה החשבון האנונימי נשלחים לשרת לצורך טבלת המובילים.</p>
-      <p><strong>מידע טכני</strong> — כמו כל אפליקציה המשתמשת בפרסומות ובשירותי גוגל, ייתכן שמידע טכני על המכשיר ייאסף על ידי ספקי צד שלישי, כמפורט למטה.</p>
+      <h2>מה שחקנים אחרים יכולים לראות</h2>
+      <p>אם תזינו שם, בחרו כינוי שנוח לכם לפרסם. בסיום סיבוב עם ניקוד מצטבר חיובי, המשחק עשוי לפרסם אוטומטית את הכינוי, שיא הניקוד המצטבר, התג שבחרתם ומועד העדכון. כל אחד יכול לקרוא את הרשומות בטבלת המובילים. ניקוד שנשמר בתור עשוי להישלח עם חידוש החיבור לאינטרנט.</p>
+      <p>אם תשתפו תוצאה או הישג, האפליקציה שתבחרו תקבל את הטקסט או התמונה. הם עשויים לכלול את הכינוי, הניקוד, מספר הניסיונות או רצף ימי המשחק שלכם.</p>
     </section>
     <section>
-      <h2>שירותי צד שלישי</h2>
-      <p>האפליקציה משתמשת בשירותי צד שלישי, וכל אחד מהם כפוף לתנאי הפרטיות שלו:</p>
-      <ul>
-        <li><strong>Google Firebase Authentication / Firestore</strong> — ליצירת מזהה אקראי של חשבון אנונימי ולשמירת נתוני טבלת המובילים (שם, ציון ותג).</li>
-        <li><strong>Google AdMob</strong> — להצגת פרסומות באנר ופרסומות מתוגמלות. ייתכן ש-AdMob אוסף מזהי מכשיר לצורך התאמת פרסומות, בהתאם למדיניות הפרטיות של Google.</li>
-        <li><strong>Google Play Billing ב-Android וה-App Store / StoreKit של Apple ב-iOS</strong> — לעיבוד רכישות בתוך האפליקציה, לרבות חבילות מטבעות והסרת פרסומות. פרטי התשלום והחיוב מטופלים בידי חנות האפליקציות הרלוונטית ואינם נשמרים או נגישים לנו.</li>
-      </ul>
+      <h2>איך Firebase מזהה שחקנים</h2>
+      <p>שירות Firebase Authentication של Google עשוי ליצור חשבון Firebase אנונימי עם מזהה אקראי בעת פתיחת טבלת המובילים, בשליחת ניקוד או כשהמשחק מדווח על אירוע פרסומי. הדבר אפשרי גם אם לא הזנתם שם.</p>
+      <p>המזהה משמש לאימות בקשות לשירות Cloud Firestore ועוזר למנוע מאחרים לשנות את הניקוד שלכם. אם יש לכם רשומה ציבורית, המפתח שלה כולל את המזהה. מי שקורא את הרשומה יכול לראות את המפתח, גם אם הוא אינו מוצג במסך המשחק.</p>
+    </section>
+    <section>
+      <h2>מידע על המכשיר ואבטחה</h2>
+      <p>שירותי Firebase מקבלים פרטים טכניים כגון גרסת המשחק, גרסת מערכת ההפעלה ודגם המכשיר. השירותים עשויים להשתמש במזהה התקנה כדי לזהות את התקנת המשחק. שירות האימות משתמש בכתובות IP לאבטחת הכניסה ולמניעת שימוש לרעה. המשחק שולח מידע לשירותים האלה בחיבור מוצפן.</p>
+    </section>
+    <section>
+      <h2>פרסום באמצעות Google AdMob</h2>
+      <p>שירות AdMob מציג מודעות באנר וסרטונים שאפשר לצפות בהם תמורת פרס. כאשר מותר לבקש פרסומות, סרטון עשוי להיטען עוד לפני שתבחרו לצפות בו. רכישת הסרת הפרסומות מסתירה מודעות באנר ופרסומות במסך התוצאות. גם לאחר הרכישה עשויים להיטען סרטונים לבחירתכם במהלך המשחק.</p>
+      <p>חברת Google עשויה לאסוף ולשתף כתובת IP ומיקום משוער שניתן להסיק ממנה, מזהי מכשיר ופרסום, מזהי חשבון במקרים הרלוונטיים, נתוני פתיחת האפליקציה, לחיצות, צפיות בסרטונים, דוחות קריסה ונתוני אבחון כגון זמני טעינה. המידע משמש לפרסום, לניתוח נתונים, למדידת ביצועים, למניעת הונאות, לאבטחה ולעמידה בדרישות החוק.</p>
     </section>
     <section>
       <h2>אפשרויות פרטיות בפרסום</h2>
-      <p>במקומות שבהם הדבר נדרש, האפליקציה מבקשת את בחירתכם בנוגע לפרטיות בפרסום לפני שליחת בקשות לפרסומות. האפשרות ״אפשרויות פרטיות בפרסום״ מופיעה בהגדרות כאשר מערכת ההסכמה של Google מחייבת נקודת גישה. ב-iOS עשויה להופיע גם בקשת המערכת לאישור מעקב, כאשר השימוש במזהה הפרסום רלוונטי. ניתן לסרב למעקב; עדיין ייתכן שיוצגו פרסומות ללא מזהה הפרסום.</p>
+      <p>ייתכן שהפרסומות יותאמו אישית כאשר הדבר מותר. במקומות שבהם נדרשת בחירה, המשחק מבקש אותה לפני שליחת בקשה לפרסומות. אפשר לשנות את הבחירה דרך ״אפשרויות פרטיות בפרסום״ בהגדרות כשהאפשרות זמינה דרך Google. במכשירי iOS ייתכן שגם Apple תבקש אישור למעקב. גם אם תסרבו למעקב, ייתכן שתראו פרסומות. חברת KRO Studios אינה מוכרת מידע אישי או משתפת אותו למטרות שיווק שאינן קשורות לשירותים המתוארים כאן.</p>
     </section>
     <section>
-      <h2>כיצד אנו משתמשים במידע</h2>
-      <ul>
-        <li>הצגת טבלת מובילים גלובלית על בסיס שם וציון.</li>
-        <li>עיבוד רכישות שביצעתם בתוך האפליקציה.</li>
-        <li>הצגת פרסומות (חלקן מתגמלות, לבחירתכם).</li>
-      </ul>
-      <p>איננו מוכרים או משתפים מידע אישי עם צדדים שלישיים למטרות שיווק שאינן קשורות לשירותים שתוארו לעיל.</p>
+      <h2>דיווחים פרטיים על פרסומות</h2>
+      <p>כאשר מותר לבקש פרסומות, KRO Studios שומרת דיווחים פרטיים ב־Cloud Firestore כדי למדוד כמה הצעות הוצגו ונבחרו, חשיפות, פרסים, תקלות והכנסות משוערות מפרסום. בכל התקנה המשחק בוחר באקראי הצעה של 40 או 50 מטבעות ושומר את הבחירה במכשיר כדי שנוכל להשוות בין ההצעות.</p>
+      <p>כל דיווח כולל את מערכת ההפעלה, מיקום הפרסומת במשחק, סוג האירוע ומועד קבלת הדיווח. הוא עשוי לכלול את כמות המטבעות שנבחרה, קוד שגיאה או סכום תשלום משוער ל־KRO Studios, סוג המטבע ורמת הדיוק של ההערכה. Firebase מאמת את הבקשה. רשומת האירוע עצמה אינה כוללת מזהה שחקן, מזהה פרסום, כינוי, שאלה או תשובה.</p>
+    </section>
+    <section>
+      <h2>שיתוף נתוני שימוש לבחירתכם</h2>
+      <p>האפשרות ״שיתוף נתוני שימוש״ בהגדרות כבויה כברירת מחדל. אם תפעילו אותה, שירות Google Analytics for Firebase עשוי לקבל מזהה של התקנת המשחק, פרטים על האפליקציה והמכשיר, מיקום משוער, נתוני שימוש, צפיות במסכים וחשיפות לפרסומות. כשמדידת רכישות פעילה, עשויים להיכלל גם פרטי מוצר ומחיר. הדיווחים עוזרים לנו לשפר את המשחק.</p>
+      <p>אפשר לכבות את האפשרות בכל עת. היא שולטת רק בניתוח נתוני השימוש. אפשרויות הפרטיות בפרסום, הדיווחים הפרטיים על פרסומות ועדכוני טבלת המובילים פועלים בנפרד.</p>
+    </section>
+    <section>
+      <h2>רכישות וביקורות</h2>
+      <p>רכישות מתבצעות דרך Google Play במכשירי Android ודרך App Store של Apple באמצעות StoreKit במכשירי iOS. המשחק משתמש בהיסטוריית רכישות ובמזהי מוצרים ועסקאות כדי לספק פריטים, לשחזר רכישות מתאימות ולמנוע הענקה כפולה. החנויות מטפלות בפרטי התשלום. KRO Studios אינה מקבלת מהן פרטי כרטיס אשראי או חשבון בנק.</p>
+      <p>אם תבחרו לדרג את המשחק או לכתוב ביקורת בחלון של החנות, החנות תטפל במידע לפי תנאיה. ביקורות עשויות להתפרסם בציבור. אפשר לנהל אותן דרך החנות.</p>
+    </section>
+    <section>
+      <h2>במכשיר שלכם ולאחר איפוס</h2>
+      <p>המשחק שומר את ההתקדמות ואת ההעדפות במכשיר שלכם. גיבויים של המכשיר עשויים לכלול אותן. אם תפעילו תזכורות יומיות, הן יתוזמנו במכשיר.</p>
+      <p>לאחר איפוס ההתקדמות נשמרים יתרת המטבעות, רכישת הסרת הפרסומות, רישומי הרכישות, הבחירה לגבי שיתוף נתוני שימוש, חלק מהמגבלות היומיות ועדכוני ניקוד הממתינים לשליחה. איפוס אינו מוחק רשומות שנשמרו בשרת.</p>
+    </section>
+    <section>
+      <h2>משך שמירת המידע</h2>
+      <p>לא הגדרנו ב־Firestore מועד מחיקה אוטומטי לרשומות הציבוריות בטבלת המובילים או לדיווחי הפרסומות הפרטיים. הרשומות עשויות להישמר עד להסרתן. גם לחשבונות Firebase אנונימיים לא הופעלה מחיקה אוטומטית. Google ו־Apple מחילות כללי שמירה משלהן על המידע שהן מעבדות, כולל עסקאות בחנויות ויומני שירות.</p>
     </section>
     <section>
       <h2>פרטיות ילדים</h2>
-      <p>האפליקציה אינה מיועדת באופן ספציפי לילדים מתחת לגיל 13, ואיננו אוספים ביודעין מידע מזהה מילדים בגיל זה. אם נודע לנו כי נאסף מידע כזה בטעות, נפעל למחיקתו.</p>
+      <p>חידון תנ״ך אינו מיועד באופן מיוחד לילדים מתחת לגיל 13. איננו אוספים ביודעין פרטים מזהים מילדים מתחת לגיל 13. אם ילד או ילדה מסרו לנו פרטים כאלה, פנו אלינו כדי שנוכל לאתר אותם ולמחוק אותם.</p>
     </section>
     <section>
-      <h2>אבטחת מידע</h2>
-      <p>אנו נוקטים באמצעים סבירים להגנה על הנתונים השמורים, אך כמו בכל שירות מקוון, איננו יכולים להבטיח אבטחה מוחלטת.</p>
-    </section>
-    <section>
-      <h2>הזכויות שלכם</h2>
-      <p>מכיוון שהאפליקציה אינה דורשת חשבון גלוי או פרטים מזהים, רשומה בטבלת המובילים אינה ניתנת לקישור ישיר לזהותכם האמיתית. אם תרצו להסיר את הרשומה שלכם מטבלת המובילים, תוכלו לפנות אלינו בפרטים שלמטה בצירוף השם שהופיע באפליקציה.</p>
-    </section>
-    <section>
-      <h2>שינויים במדיניות</h2>
-      <p>מדיניות זו עשויה להתעדכן מעת לעת. שינויים מהותיים ישתקפו בעמוד זה עם תאריך עדכון חדש.</p>
-    </section>
-    <section>
-      <h2>יצירת קשר</h2>
-      <p>לשאלות בנוגע למדיניות פרטיות זו: <a href="mailto:hello@krostudios.com">hello@krostudios.com</a></p>
+      <h2>יצירת קשר ועדכוני המדיניות</h2>
+      <p>בשאלות על פרטיות אפשר לפנות אל KRO Studios בכתובת <a dir="ltr" href="mailto:hello@krostudios.com">hello@krostudios.com</a>. כשתשלחו לנו דוא״ל נקבל את כתובתכם ואת תוכן ההודעה כדי לטפל בפנייה. כשנעדכן את המדיניות נעדכן גם את התאריך שבראשה.</p>
     </section>
   </div>
+<!-- Tanakh Quiz policy end -->
 
-  <!-- ── English ────────────────────────────────────── -->
-  <div id="en" data-lang class="on">
-    <section>
-      <h2>Introduction</h2>
-      <p>This privacy policy explains what data the "Tanakh Quiz" app collects, how it is stored, and what it is used for. Using the app constitutes agreement to the terms described here.</p>
-    </section>
-    <section>
-      <h2>Information We Collect</h2>
-      <p><strong>Player name</strong> — the name you choose to enter is shown alongside your score on the global leaderboard, together with an optional cosmetic badge you may choose to purchase (if any). No visible registration, login, email address, or other identifying detail is required. To prevent other players from overwriting your leaderboard row, the app creates a random anonymous Firebase account identifier in the background.</p>
-      <p><strong>Game data</strong> — score, progress, day streak, coins, and purchases made within the app. Most of this is stored only on your own device; only your name, score, selected badge, and anonymous account identifier are sent to a server for the leaderboard.</p>
-      <p><strong>Technical information</strong> — like any app that uses ads and Google services, technical device information may be collected by third-party providers, as detailed below.</p>
-    </section>
-    <section>
-      <h2>Third-Party Services</h2>
-      <p>The app uses third-party services, each governed by its own privacy terms:</p>
-      <ul>
-        <li><strong>Google Firebase Authentication / Firestore</strong> — for creating a random anonymous account identifier and storing leaderboard data (name, score, and badge).</li>
-        <li><strong>Google AdMob</strong> — for displaying banner and rewarded ads. AdMob may collect device identifiers for ad personalization purposes, in accordance with Google's privacy policy.</li>
-        <li><strong>Google Play Billing on Android and Apple App Store / StoreKit on iOS</strong> — for processing in-app purchases, including coin packs and ad removal. Payment and billing details are handled by the applicable app store and are never stored by or accessible to us.</li>
-      </ul>
-    </section>
-    <section>
-      <h2>Advertising Choices</h2>
-      <p>Where required, the app asks for your advertising privacy choices before requesting ads. A Privacy choices option appears in Settings whenever Google's consent platform requires an entry point. On iOS, the system tracking prompt may also appear when use of the advertising identifier is applicable. You may decline tracking; ads can still be shown without the advertising identifier.</p>
-    </section>
-    <section>
-      <h2>How We Use Information</h2>
-      <ul>
-        <li>Displaying a global leaderboard based on name and score.</li>
-        <li>Processing in-app purchases you make.</li>
-        <li>Displaying ads (some rewarded, at your choice).</li>
-      </ul>
-      <p>We do not sell or share personal information with third parties for marketing purposes unrelated to the services described above.</p>
-    </section>
-    <section>
-      <h2>Children's Privacy</h2>
-      <p>The app is not specifically directed at children under the age of 13, and we do not knowingly collect identifying information from children of this age. If we become aware that such information was collected by mistake, we will act to delete it.</p>
-    </section>
-    <section>
-      <h2>Data Security</h2>
-      <p>We take reasonable measures to protect stored data, but as with any online service, we cannot guarantee absolute security.</p>
-    </section>
-    <section>
-      <h2>Your Rights</h2>
-      <p>Since the app does not require a visible account or identifying information, a leaderboard entry cannot be directly linked to your real identity. If you would like your entry removed from the leaderboard, contact us at the address below along with the name that appeared in the app.</p>
-    </section>
-    <section>
-      <h2>Changes to This Policy</h2>
-      <p>This policy may be updated from time to time. Material changes will be reflected on this page with a new update date.</p>
-    </section>
-    <section>
-      <h2>Contact Us</h2>
-      <p>For questions regarding this privacy policy: <a href="mailto:hello@krostudios.com">hello@krostudios.com</a></p>
-    </section>
-  </div>
-
-      <p class="policy-foot">Kro Studios · hello@krostudios.com</p>
+      <p class="web-note" data-he="בנפרד מהמשחק, באתר הזה נעשה שימוש בקובצי Cookie של Google Analytics רק באישורכם, כדי למדוד ביקורים בדפים, בחירת אפליקציות ולחיצות על קישורים לחנויות. אפשר לשנות את הבחירה בהגדרות האנליטיקה באתר.">Separately from the game, this website uses Google Analytics cookies with your permission to count page visits, app selections and store clicks. You can change this choice in the website’s Analytics settings.</p>
+      <p class="policy-foot"><a href="/tanakh-quiz/" data-he="חזרה לחידון תנ״ך">Back to Tanakh Quiz</a> · KRO Studios</p>
     </div>
   </section>
 </main>
@@ -170,22 +212,58 @@
   <span>© Kro Studios · Tanakh Quiz</span>
   <div>
     <a href="/">Kro Studios</a>
-    <a href="/tanakh-quiz/">App</a>
-    <a href="/chidon-hatanach.html">Practice</a>
-    <a href="/psukim-mefursamim.html">Verses</a>
-    <a href="mailto:hello@krostudios.com">Contact</a>
+    <a href="/tanakh-quiz/" data-he="המשחק">App</a>
+    <a href="/chidon-hatanach.html" data-he="תרגול">Practice</a>
+    <a href="/psukim-mefursamim.html" data-he="פסוקים">Verses</a>
+    <a href="mailto:hello@krostudios.com" data-he="יצירת קשר">Contact</a>
   </div>
 </footer>
 
 <script>
-function pick(l){
-  document.querySelectorAll('[data-lang]').forEach(function(n){
-    n.classList.toggle('on', n.id === l);
-  });
-  document.getElementById('b-he').setAttribute('aria-pressed', l === 'he');
-  document.getElementById('b-en').setAttribute('aria-pressed', l === 'en');
-  document.documentElement.lang = l;
-}
+(function () {
+  const labels = document.querySelectorAll('[data-he]');
+  labels.forEach(el => { el.dataset.en = el.textContent; });
+
+  function pick(language) {
+    const hebrew = language === 'he';
+    document.documentElement.lang = language;
+    document.title = (hebrew ? 'מדיניות פרטיות חידון תנ״ך' : 'Tanakh Quiz Privacy Policy') + ' — KRO Studios';
+    document.querySelector('.policy-hero').dir = hebrew ? 'rtl' : 'ltr';
+    document.querySelector('.web-note').dir = hebrew ? 'rtl' : 'ltr';
+    labels.forEach(el => { el.textContent = el.dataset[language]; });
+    document.querySelectorAll('[data-lang]').forEach(panel => {
+      const active = panel.id === language;
+      panel.classList.toggle('on', active);
+      document.getElementById('b-' + panel.id).setAttribute('aria-pressed', String(active));
+    });
+    document.getElementById('removal-link').href = hebrew ? '#delete-he' : '#delete';
+  }
+
+  function fromUrl() {
+    const hash = location.hash;
+    const requested = new URL(location.href).searchParams.get('lang');
+    const language = hash === '#delete-he' || hash === '#he' ? 'he'
+      : hash === '#delete' || hash === '#en' ? 'en'
+      : requested === 'he' || requested === 'en' ? requested
+      : /^(he|iw)(-|$)/i.test(navigator.language) ? 'he' : 'en';
+    pick(language);
+    if (hash === '#delete' || hash === '#delete-he') {
+      document.getElementById(hash.slice(1)).scrollIntoView();
+    }
+  }
+
+  for (const language of ['en', 'he']) {
+    document.getElementById('b-' + language).addEventListener('click', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', language);
+      url.hash = '';
+      history.replaceState(null, '', url);
+      pick(language);
+    });
+  }
+  window.addEventListener('hashchange', fromUrl);
+  fromUrl();
+})();
 </script>
 </body>
 </html>
